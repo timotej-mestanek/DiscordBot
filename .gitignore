@@ -11,9 +11,11 @@
 !/ttv_gamestats_extension/config.js
 !/ttv_gamestats_extension/panel.js
 !/ttv_gamestats_extension/ttv_gamestats_extension.zip
+
 /streamerbot_plugin/
 !/streamerbot_plugin/
 /streamerbot_plugin/*
+!/streamerbot_plugin/*
 !/streamerbot_plugin/README.md
 !/streamerbot_plugin/N4JT-Moderator-Commands.sb
 !/streamerbot_plugin/N4JT-Activity-Points.sb

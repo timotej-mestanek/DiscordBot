@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { isSameOriginRequest } from "@/lib/auth/admin";
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
   try {
     const oldProduct = await prisma.shopProduct.findUnique({
       where: { id: productId },
-      select: { id: true, image_key: true },
+      select: { id: true, image_key: true, image_url: true, image_hash: true },
     });
     if (!oldProduct) {
       return NextResponse.json({ error: "Shop product not found." }, { status: 404 });
@@ -78,15 +79,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const newHash = createHash("sha256").update(bytes).digest("hex");
+    if (
+      oldProduct.image_key &&
+      oldProduct.image_url &&
+      oldProduct.image_hash === newHash
+    ) {
+      return NextResponse.json({
+        ok: true,
+        imageUrl: oldProduct.image_url,
+        imageKey: oldProduct.image_key,
+        deduplicated: true,
+      });
+    }
+
     const uploaded = await uploadShopIcon({
       productId,
       contentType: file.type,
-      bytes: Buffer.from(await file.arrayBuffer()),
+      bytes,
     });
     uploadedKey = uploaded.key;
     const saved = await prisma.shopProduct.updateMany({
       where: { id: productId, image_key: oldProduct.image_key },
-      data: { image_key: uploaded.key, image_url: uploaded.url },
+      data: { image_key: uploaded.key, image_url: uploaded.url, image_hash: newHash },
     });
     if (saved.count !== 1) {
       await deleteStoredUpload(uploaded.key);
@@ -105,7 +121,13 @@ export async function POST(request: Request) {
         warning = "The new image was saved, but the previous file could not be removed.";
       }
     }
-    return NextResponse.json({ ok: true, imageUrl: uploaded.url, imageKey: uploaded.key, warning });
+    return NextResponse.json({
+      ok: true,
+      imageUrl: uploaded.url,
+      imageKey: uploaded.key,
+      deduplicated: false,
+      warning,
+    });
   } catch (error) {
     if (uploadedKey) {
       try {
@@ -176,7 +198,7 @@ export async function DELETE(request: Request) {
   try {
     cleared = await prisma.shopProduct.updateMany({
       where: { id: product.id, image_key: product.image_key },
-      data: { image_key: null, image_url: null },
+      data: { image_key: null, image_url: null, image_hash: null },
     });
   } catch (error) {
     console.error("Could not clear the shop image reference:", error);

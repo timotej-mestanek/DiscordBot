@@ -298,6 +298,7 @@ model ShopProduct {
   card_color             String            @default("#7c3aed")
   image_url              String?
   image_key              String?
+  image_hash             String?
   updated_at             DateTime          @updatedAt
   inventory              ShopInventory[]
   redemptions            ShopRedemption[]
@@ -541,9 +542,30 @@ model StreamerBotChatMetricEvent {
   message_count    Int      @default(0)
   word_count       Int      @default(0)
   emote_count      Int      @default(0)
+  mention_count    Int      @default(0)
+  reply_count      Int      @default(0)
+  command_count    Int      @default(0)
+  link_count       Int      @default(0)
+  question_count   Int      @default(0)
+  caps_count       Int      @default(0)
+  is_subscriber    Boolean  @default(false)
+  is_vip           Boolean  @default(false)
+  is_moderator     Boolean  @default(false)
   created_at       DateTime @default(now())
 
   @@index([platform, provider_user_id, created_at])
+}
+
+model StreamerBotChatMetricMinute {
+  id             String   @id @default(cuid())
+  batch_event_id String
+  platform       Platform
+  minute         DateTime
+  messages       Int
+  created_at     DateTime @default(now())
+
+  @@unique([batch_event_id, minute])
+  @@index([platform, minute])
 }
 
 model StreamerBotTwitchFollowEvent {

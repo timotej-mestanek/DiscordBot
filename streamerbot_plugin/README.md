@@ -26,10 +26,34 @@ constant in the source before importing.
 Import `N4JT-Chat-Stats.sb` in Streamer.bot. It creates a Twitch **Chat Message**
 trigger and a repeating **300-second timer**. The chat trigger counts messages,
 words, matches from a configurable word dataset, and emote occurrences per
-viewer. The timer sends those aggregates to
+viewer. The timer sends those aggregates in batches of up to 500 viewers to
 `POST /api/integrations/streamerbot/chat-metrics` every five minutes. It stores
 only counts and viewer identifiers, never message text; unsent counts remain in
 a persistent global variable and are retried with an idempotent event ID.
+
+## Chat mini-games
+
+Import `N4JT-Chat-Games.sb` in Streamer.bot. It creates a Twitch **Chat
+Message** trigger and a repeating **10-second timer**. The timer starts six
+types of games and announces the timeout; the chat trigger accepts the first
+correct viewer answer.
+
+The package creates persistent globals `gamesEnabled`, `gamesTime`, and
+`gamesAnswerSeconds` with defaults on first run. Set `gamesEnabled` to `false`
+to pause automatic starts, `gamesTime` to the interval between games in
+minutes, and `gamesAnswerSeconds` to the answer timeout. `gamesWinAction` is an
+optional name of an action to run after every win. Run the action with
+`gamesForce = true` to start a game manually.
+
+Each win sets `gamesWinnerId`, `gamesWinnerName`, `gamesWinnerLogin`,
+`gamesWinnerGame`, `gamesWinnerAnswer`, `gamesWinnerTimeMs`, and
+`gamesLastResult` as non-persistent globals and action arguments.
+
+To count messages only while live, add persistent global-variable actions for
+Twitch **Stream Online** (`n4jtStreamLive = true`) and **Stream Offline**
+(`n4jtStreamLive = false`). If the variable is missing or invalid, the script
+counts messages by default; change `CountWhenLiveStatusUnknown` in the source
+to opt out until the live-state actions are configured.
 
 Configure these persistent Streamer.bot string globals:
 
@@ -40,12 +64,15 @@ Configure these persistent Streamer.bot string globals:
   or diacritic sensitivity.
 - `n4jtChatStatsExtraEmotes`: optional JSON array of extra emote triggers, for
   example `["Kappa","KEKW"]`. The action also refreshes the per-viewer N4JT
-  emote triggers from `https://najtik.stream/emotes-map.json` every 30 seconds.
+  emote triggers from `https://najtik.stream/emotes-map.json` every 60 seconds.
   Add names from Twitch, 7TV, BTTV, or another dataset here if they are not in
   that map.
 
-The action posts `messageCount`, `wordCount`, `profanityCount`, and `emoteCount`
-for each viewer. If your app uses another domain, change `MetricsEndpoint` and
+The action posts `messageCount`, `wordCount`, `profanityCount`, `emoteCount`,
+`mentionCount`, `replyCount`, `commandCount`, `linkCount`, `questionCount`, and
+`capsCount` for each viewer; subscriber, VIP, and moderator flags reflect the
+last counted message. It also sends UTC per-minute message totals. If your app
+uses another domain, change `MetricsEndpoint` and
 `EmotesEndpoint` in `N4JT-Chat-Stats.cs` before importing. Apply the app's
 pending Prisma migrations before enabling the action.
 

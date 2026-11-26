@@ -90,9 +90,7 @@ function OpeningVideoUpload({
     <div className="space-y-2">
       <span className="block text-sm font-medium text-zinc-200">{variant}.webm</span>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="min-w-0 flex-1 truncate text-sm text-zinc-400">
-          {value ? `${variant}.webm uploaded` : `No ${variant} video`}
-        </span>
+       
         <button
           type="button"
           disabled={busy}
@@ -103,7 +101,7 @@ function OpeningVideoUpload({
         </button>
         {value && (
           <button type="button" onClick={() => onChange("")} className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:border-red-800 hover:text-red-300">
-            Remove
+            remove
           </button>
         )}
         <input
@@ -114,7 +112,7 @@ function OpeningVideoUpload({
           onChange={(event) => void upload(event.currentTarget.files?.[0])}
         />
       </div>
-      <p className="text-xs text-zinc-500">WebM, maximum 100 MB. Plays once and holds on its final frame until the reward is confirmed.</p>
+      <p className="text-xs text-zinc-500">WebM, maximum 100 MB</p>
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
     </div>
   );
@@ -386,7 +384,6 @@ function CrateForm({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{crate ? "Edit crate" : "Create crate"}</h2>
-            <p className="mt-1 text-sm text-zinc-400">Set event dates and artwork.</p>
           </div>
           <button type="button" onClick={onClose} className="text-zinc-400 hover:text-white" aria-label="Close">
             ✕
@@ -437,7 +434,8 @@ function CrateForm({
             />
           </label>
         </div>
-        <label className="flex items-center gap-2 text-sm text-zinc-200">
+        <div className="flex gap-5">
+           <label className="flex items-center gap-2 text-sm text-zinc-200">
           <input type="checkbox" name="active" defaultChecked={crate?.active ?? true} />
           Active and visible to users
         </label>
@@ -445,20 +443,25 @@ function CrateForm({
           <input type="checkbox" name="requiresKey" defaultChecked={crate?.requiresKey ?? true} />
           Requires a crate-specific key to open
         </label>
-        <ImageUpload type="crate-preview" label="Preview image" value={previewUrl} onChange={onPreviewChange} />
-        <div className="space-y-4">
+        </div>
+<ImageUpload type="crate-preview" label="Preview image" value={previewUrl} onChange={onPreviewChange} />
+     
+        
+        <div className="space-x-4 flex">
+            <OpeningVideoUpload
+            crateId={crateId}
+            variant="normal"
+            value={openingVideoNormalUrl}
+            onChange={onOpeningVideoNormalChange}
+          />
+
           <OpeningVideoUpload
             crateId={crateId}
             variant="gold"
             value={openingVideoGoldUrl}
             onChange={onOpeningVideoGoldChange}
           />
-          <OpeningVideoUpload
-            crateId={crateId}
-            variant="normal"
-            value={openingVideoNormalUrl}
-            onChange={onOpeningVideoNormalChange}
-          />
+        
         </div>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-800 pt-4">

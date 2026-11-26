@@ -54,6 +54,10 @@ Build and start the bot using Docker compose
 ```bash
 docker compose up --build
 ```
+Compose runs the `migrate` service (`prisma migrate deploy`) before starting
+the app and bot. It applies pending migrations to the existing database; it
+does not recreate the database volume. Keep `db_data` when deploying existing
+data (do not use `docker compose down -v`).
 To stop the bot 
 ```bash
 docker compose down
