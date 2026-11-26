@@ -22,7 +22,6 @@ export type AdminCrate = {
   openingVideoGoldUrl: string | null;
   openingVideoNormalUrl: string | null;
   inventoryCount: number;
-  itemCount: number;
 };
 
 function localDateTime(value: string | null) {
@@ -100,8 +99,16 @@ function OpeningVideoUpload({
           {busy ? "Uploading…" : value ? "Replace video" : `Upload ${variant}.webm`}
         </button>
         {value && (
-          <button type="button" onClick={() => onChange("")} className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:border-red-800 hover:text-red-300">
-            remove
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            aria-label={`Remove ${variant} opening video`}
+            title={`Remove ${variant} opening video`}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 hover:border-red-800 hover:text-red-300"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+              <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+            </svg>
           </button>
         )}
         <input
@@ -285,38 +292,60 @@ export default function CrateManager({
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="flex gap-2">
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void toggleActive()}
-        aria-label={`${editCrate.active ? "Deactivate" : "Activate"} ${editCrate.name}`}
-        className={`rounded-lg border px-3 py-2 text-xs font-medium disabled:opacity-50 ${
-          editCrate.active
-            ? "border-emerald-900 text-emerald-300 hover:bg-emerald-950/40"
-            : "border-zinc-700 text-zinc-400 hover:border-emerald-900 hover:text-emerald-300"
-        }`}
-      >
-        {editCrate.active ? "Active" : "Inactive"}
-      </button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          setError("");
-          setOpen(true);
-        }}
-        className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500"
-      >
-        Edit
-      </button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void remove()}
-        className="rounded-lg border border-red-900 px-3 py-2 text-xs font-medium text-red-300 hover:bg-red-950/50 disabled:opacity-50"
-      >
-        Delete
-      </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void toggleActive()}
+          aria-label={`${editCrate.active ? "Deactivate" : "Activate"} ${editCrate.name}`}
+          title={editCrate.active ? "Active — click to deactivate" : "Inactive — click to activate"}
+          className={`flex h-9 w-9 items-center justify-center rounded-lg border disabled:opacity-50 ${
+            editCrate.active
+              ? "border-emerald-900 text-emerald-300 hover:bg-emerald-950/40"
+              : "border-red-900 text-red-400 hover:bg-red-950/40"
+          }`}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="h-4 w-4"
+            style={!editCrate.active ? { transform: "rotate(180deg)" } : undefined}
+          >
+            <path
+              d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8a2 2 0 0 1 2 2l-1 6h5a2 2 0 0 1 1.9 2.6l-2.2 7A2 2 0 0 1 15.8 21H7"
+              stroke="currentColor"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setError("");
+            setOpen(true);
+          }}
+          aria-label={`Edit ${editCrate.name}`}
+          title={`Edit ${editCrate.name}`}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:border-zinc-500"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+            <path d="m15 5 4 4M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void remove()}
+          aria-label={`Delete ${editCrate.name}`}
+          title={`Delete ${editCrate.name}`}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-900 text-red-300 hover:bg-red-950/50 disabled:opacity-50"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+            <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+          </svg>
+        </button>
       </div>
       {error && !open && <span role="alert" className="max-w-48 text-right text-xs text-red-300">{error}</span>}
       {open && (
@@ -466,8 +495,17 @@ function CrateForm({
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-800 pt-4">
           {onDelete && (
-            <button type="button" disabled={busy} onClick={onDelete} className="mr-auto rounded-lg border border-red-900 px-4 py-2 text-sm text-red-300 hover:bg-red-950/50 disabled:opacity-50">
-              Delete
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onDelete}
+              aria-label="Delete crate"
+              title="Delete crate"
+              className="mr-auto flex h-10 w-10 items-center justify-center rounded-lg border border-red-900 text-red-300 hover:bg-red-950/50 disabled:opacity-50"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </svg>
             </button>
           )}
           <button type="button" onClick={onClose} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">
