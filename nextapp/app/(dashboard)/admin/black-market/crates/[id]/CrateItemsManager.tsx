@@ -9,14 +9,29 @@ import {
 } from "@/lib/black-market/admin-actions";
 
 type ItemType = "normal" | "progressive" | "golden_eggs";
+type ItemExpiry = "permanent" | "seven_days" | "thirty_days" | "event_end";
 type CrateItem = {
   crateItemId: string;
+  id: string;
   name: string;
   itemType: ItemType;
+  expiry: ItemExpiry;
   dropChance: number;
   goldenEggs: number | null;
 };
-type AvailableItem = { id: string; name: string; item_type: ItemType };
+type AvailableItem = {
+  id: string;
+  name: string;
+  item_type: ItemType;
+  expiry: ItemExpiry;
+};
+
+const expiryLabels: Record<ItemExpiry, string> = {
+  permanent: "Permanent",
+  seven_days: "7 days",
+  thirty_days: "30 days",
+  event_end: "Until event ends",
+};
 
 function errorText(code: string) {
   const messages: Record<string, string> = {
@@ -152,6 +167,9 @@ export default function CrateItemsManager({
                     {item.itemType === "golden_eggs" && (
                       <span className="ml-2 text-xs text-amber-300">Currency</span>
                     )}
+                    <div className="mt-1 text-xs font-normal text-zinc-500">
+                      ID: {item.id} · {expiryLabels[item.expiry]}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
@@ -232,7 +250,8 @@ export default function CrateItemsManager({
               <option value="">Select an item</option>
               {availableItems.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name}{item.item_type === "golden_eggs" ? " (currency — add another reward tier)" : ""}
+                  {item.name} — {expiryLabels[item.expiry]} · {item.id}
+                  {item.item_type === "golden_eggs" ? " (currency — add another reward tier)" : ""}
                 </option>
               ))}
             </select>

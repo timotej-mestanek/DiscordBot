@@ -15,9 +15,15 @@ export default async function BlackMarketCrateItemsPage({
     where: { id },
     include: {
       items: {
-        orderBy: { item: { name: "asc" } },
+        orderBy: [
+          { item: { name: "asc" } },
+          { item: { expiry: "asc" } },
+          { item: { id: "asc" } },
+        ],
         include: {
-          item: { select: { id: true, name: true, item_type: true } },
+          item: {
+            select: { id: true, name: true, item_type: true, expiry: true },
+          },
         },
       },
     },
@@ -31,8 +37,8 @@ export default async function BlackMarketCrateItemsPage({
         { crates: { none: { crate_id: id } } },
       ],
     },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true, item_type: true },
+    orderBy: [{ name: "asc" }, { expiry: "asc" }, { id: "asc" }],
+    select: { id: true, name: true, item_type: true, expiry: true },
   });
   const totalChance = crate.items.reduce(
     (total, entry) => total + Number(entry.drop_chance),
@@ -55,8 +61,10 @@ export default async function BlackMarketCrateItemsPage({
         totalChance={totalChance}
         items={crate.items.map((entry) => ({
           crateItemId: entry.id,
+          id: entry.item.id,
           name: entry.item.name,
           itemType: entry.item.item_type,
+          expiry: entry.item.expiry,
           dropChance: Number(entry.drop_chance),
           goldenEggs: entry.golden_eggs,
         }))}
