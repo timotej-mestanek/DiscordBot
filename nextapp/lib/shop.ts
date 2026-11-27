@@ -360,7 +360,7 @@ export async function purchaseBlackMarketItem(input: {
           group: item.group,
           is_equipped: true,
         },
-        data: { is_equipped: false },
+        data: { is_equipped: false, equipped_at: null },
       });
     }
 
@@ -368,6 +368,7 @@ export async function purchaseBlackMarketItem(input: {
       group: item.group,
       current_level: 1,
       is_equipped: autoEquipped,
+      equipped_at: autoEquipped ? now : null,
       use_input: null,
       expires_at: expiresAt,
     };

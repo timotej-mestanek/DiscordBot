@@ -24,6 +24,8 @@ export type AdminActionResult<T = undefined> =
         | "ITEM_ID_CONFLICT"
         | "EGG_REWARD_EXISTS"
         | "CRATE_REWARD_EXISTS"
+        | "CRATE_NOT_FOUND"
+        | "DROP_CHANCE_EXCEEDED"
         | "INTERNAL_ERROR";
     }
   | {
@@ -193,15 +195,6 @@ function validItemInput(
   ) {
     return false;
   }
-  const chanceTotals = assignments.reduce(
-    (totals, assignment) =>
-      totals.set(
-        assignment.crateId,
-        (totals.get(assignment.crateId) ?? 0) +
-          Math.round(assignment.dropChance * DROP_CHANCE_SCALE),
-      ),
-    new Map<string, number>(),
-  );
   return (
     isValidSlug(input.id) &&
     typeof input.name === "string" &&
@@ -256,8 +249,7 @@ function validItemInput(
       input.itemType === "golden_eggs"
         ? assignment.goldenEggs !== null
         : assignment.goldenEggs === null,
-    ) &&
-    [...chanceTotals.values()].every((total) => total <= 100 * DROP_CHANCE_SCALE)
+    )
   );
 }
 
@@ -466,17 +458,12 @@ export async function createItem(input: ItemInput): Promise<AdminActionResult> {
         },
       });
     });
-    revalidateItems();
-    for (const assignment of input.crateAssignments) {
-      revalidatePath(`${adminPath}/crates/${assignment.crateId}`);
-    }
-    return { type: "success" };
   } catch (error) {
     if (error instanceof Error && error.message === "CRATE_NOT_FOUND") {
-      return { type: "error", code: "VALIDATION_ERROR" };
+      return { type: "error", code: "CRATE_NOT_FOUND" };
     }
     if (error instanceof Error && error.message === "DROP_CHANCE_EXCEEDED") {
-      return { type: "error", code: "VALIDATION_ERROR" };
+      return { type: "error", code: "DROP_CHANCE_EXCEEDED" };
     }
     if (error instanceof Error && error.message === "EGG_REWARD_EXISTS") {
       return { type: "error", code: "EGG_REWARD_EXISTS" };
@@ -497,6 +484,16 @@ export async function createItem(input: ItemInput): Promise<AdminActionResult> {
     console.error("Black Market item creation failed:", error);
     return { type: "error", code: "INTERNAL_ERROR" };
   }
+  try {
+    revalidateItems();
+    for (const assignment of input.crateAssignments) {
+      revalidatePath(`${adminPath}/crates/${assignment.crateId}`);
+    }
+  } catch (error) {
+    console.error("Black Market item created, but cache revalidation failed:", error);
+    throw error;
+  }
+  return { type: "success" };
 }
 
 export async function updateItem(
@@ -572,12 +569,17 @@ export async function updateItem(
       return updated;
     });
     if (saved.count !== 1) return { type: "error", code: "NOT_FOUND" };
-    revalidateItems();
-    return { type: "success" };
   } catch (error) {
     console.error("Black Market item update failed:", error);
     return { type: "error", code: "INTERNAL_ERROR" };
   }
+  try {
+    revalidateItems();
+  } catch (error) {
+    console.error("Black Market item updated, but cache revalidation failed:", error);
+    throw error;
+  }
+  return { type: "success" };
 }
 
 export async function deleteItem(

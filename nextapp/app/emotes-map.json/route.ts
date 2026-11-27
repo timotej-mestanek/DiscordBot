@@ -57,6 +57,8 @@ export async function GET(request: Request): Promise<Response> {
             },
             current_level: true,
             created_at: true,
+            equipped_at: true,
+            is_equipped: true,
             id: true,
             item: {
               select: {
@@ -105,7 +107,12 @@ export async function GET(request: Request): Promise<Response> {
 
         const emotesByUsername = new Map<
           string,
-          Array<{ id: string; t: string }>
+          Map<string, {
+            id: string;
+            t: string;
+            isEquipped: boolean;
+            equippedAt: number;
+          }>
         >();
         for (const inventory of inventories) {
           const identity = inventory.account.identities[0];
@@ -126,11 +133,22 @@ export async function GET(request: Request): Promise<Response> {
             emoteId = `${inventory.item.id}_lvl${level.level}`;
           }
 
-          const userEmotes = emotesByUsername.get(username) ?? [];
-          userEmotes.push({
+          const userEmotes = emotesByUsername.get(username) ?? new Map();
+          const familyName = inventory.item.name.trim().toLowerCase();
+          const current = userEmotes.get(familyName);
+          const candidate = {
             id: emoteId,
             t: inventory.use_input ?? inventory.item.name,
-          });
+            isEquipped: inventory.is_equipped,
+            equippedAt: inventory.equipped_at?.getTime() ?? 0,
+          };
+          if (
+            !current ||
+            (candidate.isEquipped &&
+              (!current.isEquipped || candidate.equippedAt > current.equippedAt))
+          ) {
+            userEmotes.set(familyName, candidate);
+          }
           emotesByUsername.set(username, userEmotes);
         }
 
@@ -138,17 +156,19 @@ export async function GET(request: Request): Promise<Response> {
           ...emotesByUsername.entries(),
         ].map(([username, emotes]) => [
           username,
-          emotes.sort((left, right) =>
-            left.id < right.id
-              ? -1
-              : left.id > right.id
-                ? 1
-                : left.t < right.t
-                  ? -1
-                  : left.t > right.t
-                    ? 1
-                    : 0,
-          ),
+          [...emotes.values()]
+            .map(({ id, t }) => ({ id, t }))
+            .sort((left, right) =>
+              left.id < right.id
+                ? -1
+                : left.id > right.id
+                  ? 1
+                  : left.t < right.t
+                    ? -1
+                    : left.t > right.t
+                      ? 1
+                      : 0,
+            ),
         ]);
         return serializeSortedObject(entries);
       },

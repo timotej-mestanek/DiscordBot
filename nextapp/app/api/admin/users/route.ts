@@ -509,6 +509,7 @@ export async function POST(request: Request) {
                 group: item.group,
                 current_level: 1,
                 is_equipped: false,
+                equipped_at: null,
                 expires_at: null,
               },
             });

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useConfirm } from "@/app/confirm-dialog-context";
 import { equipItem } from "@/lib/black-market/actions";
 import type {
   EquipItemResult,
@@ -37,6 +38,7 @@ export default function BlackMarketClient({
   view: "warehouse" | "items";
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [goldenEggs, setGoldenEggs] = useState(initialGoldenEggs);
   const [crates, setCrates] = useState(initialCrates);
   const [keys, setKeys] = useState(initialKeys);
@@ -48,6 +50,7 @@ export default function BlackMarketClient({
     crateId: string;
   } | null>(null);
   const [pendingItemId, setPendingItemId] = useState<string | null>(null);
+  const [confirmingItemId, setConfirmingItemId] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [inputItem, setInputItem] = useState<BlackMarketInventoryItem | null>(null);
 
@@ -94,6 +97,7 @@ export default function BlackMarketClient({
       name: result.itemName,
       group: result.group,
       itemType: result.itemType,
+      expiry: result.expiry,
       imageUrl: result.imageUrl,
       useInputLabel: result.useInputLabel,
       useInput: null,
@@ -124,43 +128,82 @@ export default function BlackMarketClient({
     item: BlackMarketInventoryItem,
     userInput: string | null = null,
   ): Promise<boolean> {
-    if (pendingItemId) return false;
-    const previousInventory = inventory;
+    if (pendingItemId || confirmingItemId) return false;
     setPendingItemId(item.id);
     setToast("");
-    setInventory((current) =>
-      current.map((entry) =>
-        item.group === "overlay" && entry.group === "overlay"
-          ? {
-              ...entry,
-              isEquipped: entry.id === item.id,
-              useInput: entry.id === item.id ? userInput : entry.useInput,
-            }
-          : entry.id === item.id
-            ? { ...entry, isEquipped: true, useInput: userInput }
-            : entry,
-      ),
-    );
-
-    let result: EquipItemResult;
     try {
-      result = await equipItem(accountId, item.id, userInput);
+      let result: EquipItemResult = await equipItem(accountId, item.id, userInput);
+      if (result.type === "confirmation_required") {
+        const expiryLabels: Record<BlackMarketInventoryItem["expiry"], string> = {
+          permanent: "permanent",
+          seven_days: "7-day",
+          thirty_days: "30-day",
+          event_end: "event-limited",
+        };
+        setConfirmingItemId(item.id);
+        let shouldContinue = false;
+        try {
+          const existingVersionMessage = result.existingExpiry
+            ? `A ${expiryLabels[result.existingExpiry]} version of "${item.name}" is already enabled. `
+            : "";
+          const removalMessage =
+            result.temporaryVersionsToRemove > 0
+              ? `Enabling the permanent version will remove ${result.temporaryVersionsToRemove} temporary version${result.temporaryVersionsToRemove === 1 ? "" : "s"} of "${item.name}" from your inventory. Do you want to continue?`
+              : `Enabling this ${expiryLabels[item.expiry]} version will not stack another copy; versions with the same name are displayed as one item. Do you want to continue?`;
+          shouldContinue = await confirm({
+            title:
+              result.temporaryVersionsToRemove > 0
+                ? "Enable permanent version?"
+                : "Another version is already enabled",
+            message: existingVersionMessage + removalMessage,
+            confirmLabel: "Enable anyway",
+            cancelLabel: "Cancel",
+          });
+        } finally {
+          setConfirmingItemId(null);
+        }
+        if (!shouldContinue) return false;
+        result = await equipItem(accountId, item.id, userInput, true);
+      }
+      if (result.type !== "success") {
+        if (result.type === "error") setToast(errorMessage(result.code));
+        return false;
+      }
+      const itemName = item.name.trim().toLowerCase();
+      setInventory((current) =>
+        current
+          .filter(
+            (entry) =>
+              !(
+                item.group === "emote" &&
+                item.expiry === "permanent" &&
+                entry.group === "emote" &&
+                entry.name.trim().toLowerCase() === itemName &&
+                entry.expiry !== "permanent"
+              ),
+          )
+          .map((entry) => {
+            if (entry.group !== item.group) return entry;
+            const sameName = entry.name.trim().toLowerCase() === itemName;
+            return {
+              ...entry,
+              isEquipped:
+                entry.id === item.id ||
+                (result.sameNameActive && sameName && entry.isEquipped),
+              useInput: entry.id === item.id ? userInput : entry.useInput,
+            };
+          }),
+      );
+      router.refresh();
+      return true;
     } catch (error) {
       console.error("Black Market equip request failed:", error);
-      setInventory(previousInventory);
       setToast(errorMessage("INTERNAL_ERROR"));
+      return false;
+    } finally {
       setPendingItemId(null);
-      return false;
+      setConfirmingItemId(null);
     }
-
-    setPendingItemId(null);
-    if (result.type === "error") {
-      setInventory(previousInventory);
-      setToast(errorMessage(result.code));
-      return false;
-    }
-    router.refresh();
-    return true;
   }
 
   async function submitEquip(event: FormEvent<HTMLFormElement>) {
@@ -300,7 +343,8 @@ export default function BlackMarketClient({
               <InventoryCard
                 key={entry.key}
                 item={entry.item}
-                pending={pendingItemId !== null}
+                pending={pendingItemId !== null || confirmingItemId !== null}
+                confirming={confirmingItemId === entry.item.id}
                 onEquip={() => {
                   if (entry.item.useInputLabel) {
                     setInputItem(entry.item);

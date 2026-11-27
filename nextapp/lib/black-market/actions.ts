@@ -23,6 +23,7 @@ export type OpenCrateResult =
       imageUrl: string;
       group: string;
       itemType: "normal" | "progressive";
+      expiry: "permanent" | "seven_days" | "thirty_days" | "event_end";
       maxLevel: number;
       useInputLabel: string | null;
       expiresAt: string | null;
@@ -73,7 +74,12 @@ export type UpgradeItemResult =
     };
 
 export type EquipItemResult =
-  | { type: "success"; group: string }
+  | { type: "success"; group: string; sameNameActive: boolean }
+  | {
+      type: "confirmation_required";
+      existingExpiry: "permanent" | "seven_days" | "thirty_days" | "event_end" | null;
+      temporaryVersionsToRemove: number;
+    }
   | { type: "error"; code: "NOT_OWNED" | "INVALID_INPUT" | CommonErrorCode };
 
 async function authorizeAccount(accountId: string) {
@@ -243,6 +249,7 @@ export async function openCrate(
           group: item.group,
           current_level: 1,
           is_equipped: false,
+          equipped_at: null,
           use_input: null,
           expires_at: expiresAt,
         };
@@ -265,6 +272,7 @@ export async function openCrate(
         imageUrl,
         group: item.group,
         itemType: item.item_type,
+        expiry: item.expiry,
         maxLevel: item.max_level,
         useInputLabel: item.use_input_label,
         expiresAt: expiresAt?.toISOString() ?? null,
@@ -357,8 +365,10 @@ export async function equipItem(
   accountId: string,
   itemId: string,
   userInput: string | null = null,
+  allowFamilyChange = false,
 ): Promise<EquipItemResult> {
   if (
+    typeof allowFamilyChange !== "boolean" ||
     userInput !== null &&
     (typeof userInput !== "string" ||
       userInput.trim().length === 0 ||
@@ -374,14 +384,15 @@ export async function equipItem(
       await lockAccount(transaction, accountId);
       await transaction.blackMarketInventory.updateMany({
         where: { account_id: accountId, is_equipped: true, expires_at: { lte: new Date() } },
-        data: { is_equipped: false },
+        data: { is_equipped: false, equipped_at: null },
       });
       const owned = await transaction.blackMarketInventory.findUnique({
         where: { account_id_item_id: { account_id: accountId, item_id: itemId } },
         select: {
+          item_id: true,
           group: true,
           expires_at: true,
-          item: { select: { use_input_label: true } },
+          item: { select: { name: true, expiry: true, use_input_label: true } },
         },
       });
       if (!owned || (owned.expires_at && owned.expires_at <= new Date())) {
@@ -395,17 +406,98 @@ export async function equipItem(
         return { type: "error", code: "INVALID_INPUT" };
       }
 
-      if (owned.group === "overlay") {
+      const activeInGroup = await transaction.blackMarketInventory.findMany({
+        where: {
+          account_id: accountId,
+          group: owned.group,
+          is_equipped: true,
+          OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }],
+        },
+        select: {
+          item_id: true,
+          equipped_at: true,
+          item: { select: { name: true, expiry: true } },
+        },
+      });
+      const normalizedName = owned.item.name.trim().toLowerCase();
+      const sameNameActive = owned.group === "emote"
+        ? activeInGroup
+            .filter(
+              (entry) =>
+                entry.item_id !== itemId &&
+                entry.item.name.trim().toLowerCase() === normalizedName,
+            )
+            .sort(
+              (left, right) =>
+                (right.equipped_at?.getTime() ?? 0) -
+                (left.equipped_at?.getTime() ?? 0),
+            )[0]
+        : undefined;
+      const familyInventory =
+        owned.group === "emote" && owned.item.expiry === "permanent"
+          ? await transaction.blackMarketInventory.findMany({
+              where: { account_id: accountId, group: "emote" },
+              select: {
+                item_id: true,
+                item: { select: { name: true, expiry: true } },
+              },
+            })
+          : [];
+      const sameNameInventory = familyInventory.filter(
+        (entry) =>
+          entry.item.name.trim().toLowerCase() === normalizedName,
+      );
+      const temporaryVersionsToRemove = sameNameInventory.filter(
+        (entry) => entry.item.expiry !== "permanent",
+      );
+      if (
+        (sameNameActive || temporaryVersionsToRemove.length > 0) &&
+        !allowFamilyChange
+      ) {
+        return {
+          type: "confirmation_required",
+          existingExpiry: sameNameActive?.item.expiry ?? null,
+          temporaryVersionsToRemove: temporaryVersionsToRemove.length,
+        };
+      }
+
+      const entriesToDisable = activeInGroup
+        .filter(
+          (entry) =>
+            entry.item_id !== itemId &&
+            (!sameNameActive ||
+              entry.item.name.trim().toLowerCase() !== normalizedName),
+        )
+        .map((entry) => entry.item_id);
+      if (temporaryVersionsToRemove.length > 0) {
+        await transaction.blackMarketInventory.deleteMany({
+          where: {
+            account_id: accountId,
+            item_id: {
+              in: temporaryVersionsToRemove.map((entry) => entry.item_id),
+            },
+          },
+        });
+      }
+      if (entriesToDisable.length > 0) {
         await transaction.blackMarketInventory.updateMany({
-          where: { account_id: accountId, group: "overlay", is_equipped: true },
-          data: { is_equipped: false },
+          where: { account_id: accountId, item_id: { in: entriesToDisable } },
+          data: { is_equipped: false, equipped_at: null },
         });
       }
       await transaction.blackMarketInventory.update({
         where: { account_id_item_id: { account_id: accountId, item_id: itemId } },
-        data: { is_equipped: true, use_input: userInput?.trim() ?? null },
+        data: {
+          is_equipped: true,
+          equipped_at: new Date(),
+          use_input: userInput?.trim() ?? null,
+        },
       });
-      return { type: "success", group: owned.group };
+      return {
+        type: "success",
+        group: owned.group,
+        sameNameActive: Boolean(sameNameActive),
+      };
     });
     if (result.type === "success") {
       invalidateCachedRepresentation("emotes-map");

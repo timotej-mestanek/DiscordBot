@@ -69,16 +69,18 @@ function actionError(result: AdminActionResult<unknown>) {
   if (result.type === "success") return "";
   const messages: Record<string, string> = {
     FORBIDDEN: "You do not have permission to change items.",
-    VALIDATION_ERROR: "Check the item ID, name, group, image, level settings, and selected crate.",
+    VALIDATION_ERROR: "Invalid item settings. Check the ID slug, name, group/type, image, expiry, shop prices, maximum level, and crate reward fields.",
     NOT_FOUND: "This item no longer exists. Refresh and try again.",
     CONFLICT: "This item conflicts with an existing item or crate reward.",
     ITEM_ID_CONFLICT: "An item with this ID already exists. Choose another ID, or delete the existing item first.",
     EGG_REWARD_EXISTS: "A Golden Eggs currency item already exists.",
     CRATE_REWARD_EXISTS: "That crate already has this Golden Eggs reward amount.",
+    CRATE_NOT_FOUND: "A selected crate no longer exists. Refresh the page and select a current crate.",
+    DROP_CHANCE_EXCEEDED: "The selected drop chances exceed the crate's remaining 100%. Reduce or remove a crate assignment.",
     CONFIRMATION_REQUIRED: "Confirm the deletion to continue.",
     INTERNAL_ERROR: "The item could not be saved.",
   };
-  return messages[result.code];
+  return messages[result.code] ?? `Unexpected error (${result.code}). The item was not confirmed as saved.`;
 }
 
 export default function ItemManager({
@@ -178,7 +180,7 @@ export default function ItemManager({
       router.refresh();
     } catch (saveError) {
       console.error("Black Market item save failed:", saveError);
-      setError("The item could not be saved.");
+      setError("The save could not be confirmed. Check the item list before trying again, as the item may already have been saved.");
     } finally {
       setBusy(false);
     }
@@ -205,7 +207,7 @@ export default function ItemManager({
       router.refresh();
     } catch (removeError) {
       console.error("Black Market item deletion failed:", removeError);
-      setError("The item could not be deleted.");
+      setError("The deletion could not be confirmed. Refresh the item list before trying again.");
     } finally {
       setBusy(false);
     }
@@ -240,7 +242,10 @@ export default function ItemManager({
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
           <form
-            action={save}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save(new FormData(event.currentTarget));
+            }}
             role="dialog"
             aria-modal="true"
             aria-label={item ? "Edit Black Market item" : "Create Black Market item"}

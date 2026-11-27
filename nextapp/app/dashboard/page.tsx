@@ -129,7 +129,7 @@ export default async function DashboardPage({
           is_equipped: true,
           expires_at: { lte: new Date() },
         },
-        data: { is_equipped: false },
+        data: { is_equipped: false, equipped_at: null },
     });
   }
   const blackMarketData =
@@ -231,6 +231,7 @@ export default async function DashboardPage({
         maxLevel: entry.item.max_level,
         currentLevel: entry.current_level,
         isEquipped: entry.is_equipped,
+        expiry: entry.item.expiry,
         expiresAt: entry.expires_at?.toISOString() ?? null,
         levels: entry.item.levels.map((level) => ({
           level: level.level,

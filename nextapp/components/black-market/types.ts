@@ -33,6 +33,7 @@ export type BlackMarketInventoryItem = {
   useInput: string | null;
   currentLevel: number;
   isEquipped: boolean;
+  expiry: "permanent" | "seven_days" | "thirty_days" | "event_end";
   expiresAt: string | null;
   maxLevel: number;
   levels: BlackMarketLevel[];

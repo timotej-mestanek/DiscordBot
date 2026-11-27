@@ -5,10 +5,12 @@ import type { BlackMarketInventoryItem } from "./types";
 export default function InventoryCard({
   item,
   pending,
+  confirming = false,
   onEquip,
 }: {
   item: BlackMarketInventoryItem;
   pending: boolean;
+  confirming?: boolean;
   onEquip: () => void;
 }) {
   const currentLevel = item.levels.find(
@@ -65,7 +67,7 @@ export default function InventoryCard({
             onClick={onEquip}
             className="rounded-full bg-zinc-800 px-2 py-1.5 text-[11px] font-semibold hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {item.isEquipped ? "In use" : pending ? "Using…" : "Use"}
+            {item.isEquipped ? "In use" : confirming ? "Confirming…" : pending ? "Using…" : "Use"}
           </button>
           {item.itemType === "progressive" &&
             (item.currentLevel >= item.maxLevel ? (

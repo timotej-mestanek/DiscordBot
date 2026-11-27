@@ -445,6 +445,7 @@ model BlackMarketInventory {
   group         String
   current_level Int       @default(1)
   is_equipped   Boolean   @default(false)
+  equipped_at   DateTime?
   use_input     String?
   expires_at    DateTime?
   created_at    DateTime  @default(now())
