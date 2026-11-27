@@ -74,7 +74,7 @@ export type UpgradeItemResult =
     };
 
 export type EquipItemResult =
-  | { type: "success"; group: string; sameNameActive: boolean }
+  | { type: "success"; group: string }
   | {
       type: "confirmation_required";
       existingExpiry: "permanent" | "seven_days" | "thirty_days" | "event_end" | null;
@@ -461,14 +461,12 @@ export async function equipItem(
         };
       }
 
-      const entriesToDisable = activeInGroup
-        .filter(
-          (entry) =>
-            entry.item_id !== itemId &&
-            (!sameNameActive ||
-              entry.item.name.trim().toLowerCase() !== normalizedName),
-        )
-        .map((entry) => entry.item_id);
+      const entriesToDisable =
+        owned.group === "emote"
+          ? []
+          : activeInGroup
+              .filter((entry) => entry.item_id !== itemId)
+              .map((entry) => entry.item_id);
       if (temporaryVersionsToRemove.length > 0) {
         await transaction.blackMarketInventory.deleteMany({
           where: {
@@ -496,7 +494,6 @@ export async function equipItem(
       return {
         type: "success",
         group: owned.group,
-        sameNameActive: Boolean(sameNameActive),
       };
     });
     if (result.type === "success") {

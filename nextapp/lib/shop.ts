@@ -354,7 +354,7 @@ export async function purchaseBlackMarketItem(input: {
       `Black Market: ${item.name}`,
       input.accountId,
     );
-    if (autoEquipped) {
+    if (autoEquipped && item.group !== "emote") {
       await transaction.blackMarketInventory.updateMany({
         where: {
           account_id: input.accountId,

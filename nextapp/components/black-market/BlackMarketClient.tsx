@@ -184,12 +184,11 @@ export default function BlackMarketClient({
           )
           .map((entry) => {
             if (entry.group !== item.group) return entry;
-            const sameName = entry.name.trim().toLowerCase() === itemName;
             return {
               ...entry,
               isEquipped:
                 entry.id === item.id ||
-                (result.sameNameActive && sameName && entry.isEquipped),
+                (item.group === "emote" && entry.isEquipped),
               useInput: entry.id === item.id ? userInput : entry.useInput,
             };
           }),
