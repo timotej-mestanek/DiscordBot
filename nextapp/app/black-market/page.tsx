@@ -19,6 +19,7 @@ export default async function BlackMarketPage({
     prisma.shopProduct.findMany({
       where: {
         active: true,
+        removed_at: null,
         product_type: { in: ["black_market_crate", "black_market_key"] },
       },
       orderBy: { name: "asc" },

@@ -147,6 +147,7 @@ export async function POST(request: Request) {
           );
         }
       }
+
       if (productType !== "standard" && typeof blackMarketCrateId === "string") {
         const crate = await transaction.blackMarketCrate.findUnique({
           where: { id: blackMarketCrateId },
@@ -252,5 +253,115 @@ export async function POST(request: Request) {
     }
     console.error("Shop module save failed:", error);
     return NextResponse.json({ error: "Could not save the product." }, { status: 500 });
+  }
+}
+
+async function getAuthorizedAdmin(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return { response: NextResponse.json({ error: "Invalid request." }, { status: 403 }) };
+  }
+  const account = await getCurrentAccount();
+  if (!account) {
+    return { response: NextResponse.json({ error: "Sign in to continue." }, { status: 401 }) };
+  }
+  if (account.role !== "admin") {
+    return { response: NextResponse.json({ error: "Access denied." }, { status: 403 }) };
+  }
+  return { account };
+}
+
+async function readProductId(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return { response: NextResponse.json({ error: "Invalid request data." }, { status: 400 }) };
+  }
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    !("productId" in body) ||
+    typeof body.productId !== "string" ||
+    body.productId.length < 1 ||
+    body.productId.length > 64
+  ) {
+    return { response: NextResponse.json({ error: "Select a valid product." }, { status: 400 }) };
+  }
+  return { productId: body.productId };
+}
+
+export async function DELETE(request: Request) {
+  const authorization = await getAuthorizedAdmin(request);
+  if ("response" in authorization) return authorization.response;
+  const input = await readProductId(request);
+  if ("response" in input) return input.response;
+
+  try {
+    const result = await prisma.$transaction(async (transaction) => {
+      const product = await transaction.shopProduct.findUnique({
+        where: { id: input.productId },
+        select: { id: true, name: true, removed_at: true },
+      });
+      if (!product) return "not_found" as const;
+      if (product.removed_at) return "removed" as const;
+
+      await transaction.shopProduct.update({
+        where: { id: product.id },
+        data: { active: false, removed_at: new Date() },
+      });
+      await transaction.adminAuditLog.create({
+        data: {
+          actor_account_id: authorization.account.id,
+          action: "shop.product_removed",
+          details: { productId: product.id, name: product.name },
+        },
+      });
+      return "removed" as const;
+    });
+    if (result === "not_found") {
+      return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Shop product removal failed:", error);
+    return NextResponse.json({ error: "Could not remove the product from the shop." }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  const authorization = await getAuthorizedAdmin(request);
+  if ("response" in authorization) return authorization.response;
+  const input = await readProductId(request);
+  if ("response" in input) return input.response;
+
+  try {
+    const result = await prisma.$transaction(async (transaction) => {
+      const product = await transaction.shopProduct.findUnique({
+        where: { id: input.productId },
+        select: { id: true, name: true, removed_at: true },
+      });
+      if (!product) return "not_found" as const;
+      if (!product.removed_at) return "active" as const;
+
+      await transaction.shopProduct.update({
+        where: { id: product.id },
+        data: { removed_at: null },
+      });
+      await transaction.adminAuditLog.create({
+        data: {
+          actor_account_id: authorization.account.id,
+          action: "shop.product_restored",
+          details: { productId: product.id, name: product.name },
+        },
+      });
+      return "restored" as const;
+    });
+    if (result === "not_found") {
+      return NextResponse.json({ error: "Product not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Shop product restoration failed:", error);
+    return NextResponse.json({ error: "Could not restore the product to the shop." }, { status: 500 });
   }
 }

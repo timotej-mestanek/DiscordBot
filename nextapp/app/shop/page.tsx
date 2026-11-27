@@ -47,7 +47,20 @@ export default async function ShopPage({
   try {
     [products, crates] = await Promise.all([
       prisma.shopProduct.findMany({
-      where: adminView ? {} : { active: true },
+      where: adminView
+        ? {}
+        : {
+            OR: [
+              { active: true, removed_at: null },
+              ...(account
+                ? [{
+                    inventory: {
+                      some: { account_id: account.id, quantity: { gt: 0 } },
+                    },
+                  }]
+                : []),
+            ],
+          },
       orderBy: { name: "asc" },
       include: {
         _count: { select: { inventory: true, redemptions: true } },
@@ -103,11 +116,6 @@ export default async function ShopPage({
         adminTab="shop"
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8">
-        {adminView && (
-          <h1 className="app-page-title text-2xl font-black tracking-tight sm:text-3xl">
-            Shop management
-          </h1>
-        )}
         {isPublicPreview && (
           <p className="mt-3 rounded-md border border-violet-900/60 bg-violet-950/20 p-2 text-xs text-violet-200">
             Public preview · inactive products and admin tools are hidden.
@@ -139,16 +147,11 @@ export default async function ShopPage({
                   <ShopCatalog
                     layout="compact"
                     products={products
-                      .filter((product) => {
-                        if (!product.active) {
-                          return (
-                            product.product_type === "standard" &&
-                            product.id === "custom-led-effect" &&
-                            (inventoryByProduct.get(product.id) ?? 0) > 0
-                          );
-                        }
-                        return product.product_type === "standard";
-                      })
+                      .filter((product) =>
+                        product.product_type === "standard" &&
+                        ((product.active && !product.removed_at) ||
+                          (inventoryByProduct.get(product.id) ?? 0) > 0),
+                      )
                       .map((product) => ({
                       id: product.id,
                       name: product.name,
@@ -160,7 +163,7 @@ export default async function ShopPage({
                           : product.image_url,
                       discordPrice: product.discord_price,
                       twitchPrice: product.twitch_price,
-                      active: product.active,
+                      active: product.active && !product.removed_at,
                       productType: product.product_type,
                       blackMarketCrate: product.black_market_crate
                         ? { id: product.black_market_crate.id, name: product.black_market_crate.name }

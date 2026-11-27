@@ -99,6 +99,7 @@ export async function purchaseShopProduct(input: {
         name: true,
         description: true,
         active: true,
+        removed_at: true,
         product_type: true,
         black_market_crate_id: true,
         add_to_inventory: true,
@@ -107,7 +108,7 @@ export async function purchaseShopProduct(input: {
         twitch_price: true,
       },
     });
-    if (!product?.active) {
+    if (!product?.active || product.removed_at) {
       throw new ShopActionError("Tento produkt není momentálně dostupný.");
     }
     const price =

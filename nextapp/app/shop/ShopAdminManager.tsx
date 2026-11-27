@@ -17,6 +17,7 @@ export type AdminShopProduct = {
   discord_price: number | null;
   twitch_price: number | null;
   active: boolean;
+  removed_at: Date | null;
   product_type: "standard" | "black_market_crate" | "black_market_key";
   black_market_crate_id: string | null;
   black_market_crate: {
@@ -35,6 +36,7 @@ export type AdminShopProduct = {
 };
 export type AdminShopCrate = { id: string; name: string; requires_key: boolean };
 type ShopProductType = AdminShopProduct["product_type"];
+type ShopProductFilter = "all" | "black_market" | "standard";
 
 function isShopProductType(value: string): value is ShopProductType {
   return value === "standard" ||
@@ -75,6 +77,8 @@ export default function ShopAdminManager({
 }) {
   const confirm = useConfirm();
   const [selected, setSelected] = useState<AdminShopProduct | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [productFilter, setProductFilter] = useState<ShopProductFilter>("all");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revertingEventId, setRevertingEventId] = useState<string | null>(null);
@@ -83,9 +87,16 @@ export default function ShopAdminManager({
   const [bulkCancelBusy, setBulkCancelBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [visibilityBusyId, setVisibilityBusyId] = useState<string | null>(null);
+  const [removalBusyId, setRemovalBusyId] = useState<string | null>(null);
   const [productType, setProductType] = useState<AdminShopProduct["product_type"]>("standard");
   const [addToInventory, setAddToInventory] = useState(false);
   const [blackMarketCrateId, setBlackMarketCrateId] = useState("");
+  const filteredProducts = products.filter((product) =>
+    productFilter === "all" ||
+    (productFilter === "standard"
+      ? product.product_type === "standard"
+      : product.product_type !== "standard"),
+  );
   const revertedLogIds = new Set(
     shopLogs.flatMap((log) => log.reverted_log_id ? [log.reverted_log_id] : []),
   );
@@ -187,6 +198,61 @@ export default function ShopAdminManager({
       setError("Could not change product visibility.");
     } finally {
       setVisibilityBusyId(null);
+    }
+  }
+
+  async function removeProduct(product: AdminShopProduct) {
+    if (
+      !(await confirm({
+        title: "Remove product from shop?",
+        message:
+          "This removes the offer from the shop without deleting the product, purchase history, or customers’ remaining inventory.",
+        confirmLabel: "Remove from shop",
+        danger: true,
+      }))
+    ) return;
+    setError("");
+    setRemovalBusyId(product.id);
+    try {
+      const response = await fetch("/api/shop/admin", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id }),
+      });
+      const result: { error?: string } = await response.json();
+      if (!response.ok) {
+        setError(result.error ?? "Could not remove the product from the shop.");
+        return;
+      }
+      window.location.reload();
+    } catch (requestError) {
+      console.error("Shop product removal failed:", requestError);
+      setError("Could not remove the product from the shop.");
+    } finally {
+      setRemovalBusyId(null);
+    }
+  }
+
+  async function restoreProduct(product: AdminShopProduct) {
+    setError("");
+    setRemovalBusyId(product.id);
+    try {
+      const response = await fetch("/api/shop/admin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id }),
+      });
+      const result: { error?: string } = await response.json();
+      if (!response.ok) {
+        setError(result.error ?? "Could not restore the product to the shop.");
+        return;
+      }
+      window.location.reload();
+    } catch (requestError) {
+      console.error("Shop product restoration failed:", requestError);
+      setError("Could not restore the product to the shop.");
+    } finally {
+      setRemovalBusyId(null);
     }
   }
 
@@ -358,80 +424,211 @@ export default function ShopAdminManager({
   }
 
   return (
-    <section className="mt-5 rounded-xl border border-violet-900/60 bg-violet-950/10 p-3 sm:p-4">
-
-      <div className="flex flex-wrap gap-1.5">
-        {products.map((product) => (
+    <section className="mt-5 space-y-5">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div
-            key={product.id}
-            className="flex items-center overflow-hidden rounded-lg border border-zinc-700"
+            role="group"
+            aria-label="Filter shop products"
+            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-zinc-900/70 p-1"
           >
-            <button
-              type="button"
-              onClick={() => {
-                setSelected(product);
-                setProductType(product.product_type);
-                setAddToInventory(product.add_to_inventory);
-                setBlackMarketCrateId(product.black_market_crate_id ?? "");
-                setError("");
-              }}
-              className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                selected?.id === product.id
-                  ? "bg-violet-950 text-white"
-                  : "text-zinc-300 hover:bg-zinc-800"
-              }`}
-            >
-              Edit: {product.name}
-            </button>
-            <button
-              type="button"
-              disabled={visibilityBusyId !== null}
-              onClick={() => void toggleProductVisibility(product)}
-              aria-label={`${product.active ? "Hide" : "Show"} ${product.name} in shop`}
-              className={`border-l border-zinc-700 px-2 py-1.5 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                product.active
-                  ? "text-amber-200 hover:bg-amber-950/60"
-                  : "text-emerald-200 hover:bg-emerald-950/60"
-              }`}
-            >
-              {visibilityBusyId === product.id
-                ? "…"
-                : product.active
-                  ? "Hide"
-                  : "Show"}
-            </button>
+            {([
+              ["all", "All"],
+              ["black_market", "Black Market"],
+              ["standard", "Standard items"],
+            ] as const).map(([filter, label]) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={productFilter === filter}
+                onClick={() => setProductFilter(filter)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  productFilter === filter
+                    ? "bg-violet-400/15 text-violet-100"
+                    : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        ))}
-        <button
-          type="button"
-          onClick={() => {
-            setSelected(null);
-            setProductType("standard");
-            setAddToInventory(false);
-            setBlackMarketCrateId("");
-            setError("");
-          }}
-          className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold ${
-            selected === null
-              ? "border-violet-500 bg-violet-950 text-white"
-              : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"
-          }`}
-        >
-          + New product
-        </button>
+          <button
+            type="button"
+            aria-label="Create new product"
+            title="Create new product"
+            onClick={() => {
+              setSelected(null);
+              setProductType("standard");
+              setAddToInventory(false);
+              setBlackMarketCrateId("");
+              setError("");
+              setEditorOpen(true);
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-violet-300/20 bg-violet-500/15 text-violet-100 transition hover:border-violet-300/40 hover:bg-violet-500/25"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/40 shadow-xl shadow-black/10">
+        <table className="w-full min-w-[780px] text-left text-sm">
+          <thead className="border-b border-white/10 bg-white/[0.02] text-xs font-medium text-zinc-400">
+            <tr>
+              <th className="px-3 py-2.5">Product</th>
+              <th className="px-3 py-2.5">Type</th>
+              <th className="px-3 py-2.5">Prices</th>
+              <th className="px-3 py-2.5">Inventory / uses</th>
+              <th className="px-3 py-2.5">Status</th>
+              <th className="px-3 py-2.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          {([
+            ["standard", "Standard items"],
+            ["black_market_crate", "Black Market crates"],
+            ["black_market_key", "Black Market keys"],
+          ] as const).map(([type]) => {
+            const group = filteredProducts.filter((product) => product.product_type === type);
+            if (group.length === 0) return null;
+            return (
+              <tbody key={type} className="divide-y divide-white/[0.06]">
+                {group.map((product) => (
+                  <tr
+                    key={product.id}
+                    className={`transition-colors hover:bg-white/[0.025] ${
+                      selected?.id === product.id ? "bg-violet-500/[0.06]" : ""
+                    }`}
+                  >
+                    <td className="px-3 py-3">
+                      <p className="font-semibold text-white">{product.name}</p>
+                      <p className="mt-0.5 max-w-xs truncate text-xs text-zinc-500">{product.description}</p>
+                    </td>
+                    <td className="px-3 py-3 text-zinc-300">
+                      {type === "standard" ? "Standard" : type === "black_market_crate" ? "Crate" : "Key"}
+                    </td>
+                    <td className="px-3 py-3 text-xs text-zinc-300">
+                      <p>Discord: {product.discord_price?.toLocaleString("en-US") ?? "—"}</p>
+                      <p className="mt-1">Twitch: {product.twitch_price?.toLocaleString("en-US") ?? "—"}</p>
+                    </td>
+                    <td className="px-3 py-3 text-xs text-zinc-300">
+                      {product._count.inventory} inventories · {product._count.redemptions} uses
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className={product.removed_at
+                        ? "rounded-full bg-zinc-800 px-2 py-1 text-xs text-zinc-400"
+                        : product.active
+                          ? "rounded-full bg-emerald-950 px-2 py-1 text-xs text-emerald-300"
+                          : "rounded-full bg-amber-950 px-2 py-1 text-xs text-amber-300"}>
+                        {product.removed_at ? "Removed" : product.active ? "Available" : "Hidden"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelected(product);
+                            setProductType(product.product_type);
+                            setAddToInventory(product.add_to_inventory);
+                            setBlackMarketCrateId(product.black_market_crate_id ?? "");
+                            setError("");
+                            setEditorOpen(true);
+                          }}
+                          className="rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-violet-600"
+                        >
+                          Edit
+                        </button>
+                        {product.removed_at ? (
+                          <button
+                            type="button"
+                            disabled={removalBusyId !== null}
+                            onClick={() => void restoreProduct(product)}
+                            className="rounded-md border border-emerald-900 px-2.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-950/60 disabled:opacity-50"
+                          >
+                            {removalBusyId === product.id ? "…" : "Restore"}
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={visibilityBusyId !== null}
+                              onClick={() => void toggleProductVisibility(product)}
+                              aria-label={`${product.active ? "Hide" : "Show"} ${product.name} in shop`}
+                              className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                                product.active
+                                  ? "border-amber-900 text-amber-200 hover:bg-amber-950/60"
+                                  : "border-emerald-900 text-emerald-200 hover:bg-emerald-950/60"
+                              }`}
+                            >
+                              {visibilityBusyId === product.id ? "…" : product.active ? "Hide" : "Show"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={removalBusyId !== null}
+                              onClick={() => void removeProduct(product)}
+                              className="rounded-md border border-red-900 px-2.5 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-950/60 disabled:opacity-50"
+                            >
+                              {removalBusyId === product.id ? "…" : "Remove"}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            );
+          })}
+          {filteredProducts.length === 0 && (
+            <tbody>
+              <tr>
+                <td colSpan={6} className="px-3 py-8 text-center text-zinc-500">
+                  {products.length === 0 ? "No shop products yet." : "No products in this filter."}
+                </td>
+              </tr>
+            </tbody>
+          )}
+        </table>
       </div>
 
-      {error && (
+      {!editorOpen && error && (
         <p role="alert" className="mt-4 rounded-lg border border-red-900 bg-red-950/50 p-3 text-sm text-red-200">
           {error}
         </p>
       )}
-
-      <form
-        key={selected?.id ?? "new"}
-        onSubmit={save}
-        className="mt-3 grid gap-2.5 rounded-lg border border-zinc-800 bg-zinc-950/50 p-3 sm:grid-cols-2"
-      >
+      {editorOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/80 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shop-product-editor-title"
+            className="max-h-[calc(100vh-2rem)] w-full max-w-3xl overflow-y-auto rounded-xl border border-zinc-700 bg-zinc-950 shadow-2xl"
+          >
+            <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950/95 px-4 py-3 backdrop-blur">
+              <h2 id="shop-product-editor-title" className="text-lg font-bold text-white">
+                {selected ? "Edit shop product" : "Create shop product"}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close product editor"
+                onClick={() => setEditorOpen(false)}
+                className="rounded-md border border-zinc-700 px-3 py-1 text-sm text-zinc-300 hover:bg-zinc-800"
+              >
+                Close
+              </button>
+            </header>
+            <div className="p-4">
+              {error && (
+                <p role="alert" className="mb-3 rounded-lg border border-red-900 bg-red-950/50 p-3 text-sm text-red-200">
+                  {error}
+                </p>
+              )}
+              <form
+                key={selected?.id ?? "new"}
+                onSubmit={save}
+                className="grid gap-2.5 sm:grid-cols-2"
+              >
         <label className="text-xs font-medium text-zinc-400 sm:col-span-2">
           {productType === "black_market_crate" ? "Product name · from crate" : "Product name"}
           <input
@@ -655,31 +852,44 @@ export default function ShopAdminManager({
             {selected._count.inventory} inventories · {selected._count.redemptions} redemptions
           </p>
         )}
-        <button
-          disabled={busy}
-          className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50 sm:col-span-2"
-        >
-          {busy ? "Saving…" : selected ? "Save product" : "Create product"}
-        </button>
-      </form>
-      <section className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-        <h3 className="font-semibold">Shop operations and history</h3>
+                <div className="flex justify-end gap-2 sm:col-span-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditorOpen(false)}
+                    className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-300 hover:bg-zinc-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    disabled={busy}
+                    className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+                  >
+                    {busy ? "Saving…" : selected ? "Save product" : "Create product"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      )}
+      <section className="rounded-2xl border border-white/10 bg-zinc-900/40 p-4">
+        <h3 className="text-sm font-semibold text-zinc-200">Shop operations and history</h3>
         <p className="mt-1 text-xs text-zinc-500">
           Review shop changes, purchases, and redemptions. Supported operations can
           be reverted here; pending deliveries can be managed from the queue below.
         </p>
-        <ol className="mt-3 divide-y divide-zinc-800">
+        <ol className="mt-3 max-h-96 divide-y divide-zinc-800 overflow-x-hidden overflow-y-auto overscroll-contain">
           {shopLogs.map((log) => (
             <li key={log.id} className="py-3 text-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium">{log.action}</p>
                   <p className="mt-1 text-xs text-zinc-500">
                     {new Date(log.created_at).toLocaleString("en-GB")} ·{" "}
                     {log.actor?.display_name ?? "System"}
                     {log.target ? ` → ${log.target.display_name}` : ""}
                   </p>
-                  <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-xs text-zinc-500">
+                  <pre className="mt-2 max-w-full whitespace-pre-wrap break-words text-xs text-zinc-500 [overflow-wrap:anywhere]">
                     {JSON.stringify(log.details)}
                   </pre>
                 </div>
@@ -709,10 +919,10 @@ export default function ShopAdminManager({
           )}
         </ol>
       </section>
-      <section className="mt-5 rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
+      <section className="rounded-2xl border border-white/10 bg-zinc-900/40 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-semibold">Streamer.bot delivery queue</h3>
+            <h3 className="text-sm font-semibold text-zinc-200">Streamer.bot delivery queue</h3>
             <p className="mt-1 text-xs text-zinc-500">
               Events remain queued until acknowledged. Failed events can be stopped and reversed;
               the action may already have run if its acknowledgement was lost.
@@ -737,21 +947,21 @@ export default function ShopAdminManager({
             {error}
           </p>
         )}
-        <ol className="mt-3 divide-y divide-zinc-800">
+        <ol className="mt-3 max-h-96 divide-y divide-zinc-800 overflow-x-hidden overflow-y-auto overscroll-contain">
           {deliveries.map((delivery) => (
             <li key={delivery.event_id} className="py-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">
+                <span className="min-w-0 max-w-full break-all font-medium">
                   {delivery.product_id} · {delivery.action_key}
                 </span>
                 <span
-                  className={
+                  className={`shrink-0 ${
                     delivery.cancelled_at
                       ? "text-zinc-400"
                       : delivery.delivered_at
                         ? "text-emerald-300"
                         : "text-amber-300"
-                  }
+                  }`}
                 >
                   {delivery.cancelled_at
                     ? "Cancelled"
@@ -765,7 +975,7 @@ export default function ShopAdminManager({
               <p className="mt-1 break-all font-mono text-xs text-zinc-500">
                 {delivery.event_id}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 break-words text-xs text-zinc-500 [overflow-wrap:anywhere]">
                 Attempts: {delivery.attempts}
                 {delivery.last_error ? ` · Last error: ${delivery.last_error}` : ""}
               </p>

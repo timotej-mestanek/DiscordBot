@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { openCrate } from "@/lib/black-market/actions";
 import type { OpenCrateResult } from "@/lib/black-market/actions";
+import FlipRewardCard from "./opening/FlipRewardCard";
 import { errorMessage } from "./error-messages";
 import type { BlackMarketCrate } from "./types";
 
@@ -34,6 +34,7 @@ export default function SimpleOpenCrateModal({
     Exclude<OpenCrateResult, { type: "error" }> | null
   >(null);
   const [hasSucceeded, setHasSucceeded] = useState(false);
+  const [rewardRevealed, setRewardRevealed] = useState(false);
   const autoOpenStarted = useRef(false);
   const shownResult = externallyManaged ? externalResult ?? null : result;
   const isPending = externallyManaged ? externalPending : pending;
@@ -137,54 +138,23 @@ export default function SimpleOpenCrateModal({
             </svg>
             <p className="text-sm text-zinc-300">Opening...</p>
           </div>
-        ) : shownResult?.type === "item" ? (
+        ) : shownResult ? (
           <div className="mt-5">
-            <div className="relative aspect-square animate-[simple-reveal_400ms_ease-out_both] overflow-hidden rounded-xl border border-zinc-700 bg-zinc-950 motion-reduce:animate-none">
-              {shownResult.imageUrl ? (
-                <Image
-                  src={shownResult.imageUrl}
-                  alt={shownResult.itemName}
-                  fill
-                  unoptimized
-                  sizes="400px"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-5xl text-zinc-700" aria-hidden="true">◇</div>
+            <FlipRewardCard
+              result={shownResult}
+              revealed={rewardRevealed}
+              onReveal={() => setRewardRevealed(true)}
+            >
+              {crate.quantity > 0 && !externallyManaged && (
+                <button
+                  type="button"
+                  onClick={close}
+                  className="mt-6 w-full rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold hover:bg-zinc-800"
+                >
+                  Choose another crate
+                </button>
               )}
-            </div>
-            <h3 className="mt-4 text-center text-xl font-black">{shownResult.itemName}</h3>
-            <p className="mt-1 text-center text-sm text-emerald-300">
-              Added to inventory!
-            </p>
-          </div>
-        ) : shownResult?.type === "duplicate" ? (
-          <div className="mt-5">
-            <div className="relative aspect-square animate-[simple-reveal_400ms_ease-out_both] overflow-hidden rounded-xl border border-amber-700/60 bg-zinc-950 motion-reduce:animate-none">
-              <Image
-                src={shownResult.imageUrl}
-                alt={shownResult.itemName}
-                fill
-                unoptimized
-                sizes="400px"
-                className="object-cover"
-              />
-            </div>
-            <h3 className="mt-4 text-center text-xl font-black">{shownResult.itemName}</h3>
-            <p className="mt-1 text-center text-sm text-amber-200">
-              You already own this item. +{shownResult.goldenEggsGained} Golden Eggs have been added.
-            </p>
-          </div>
-        ) : shownResult?.type === "eggs" ? (
-          <div className="mt-8 rounded-xl border border-amber-700/60 bg-amber-950/40 p-8 text-center">
-            <p className="text-6xl" aria-hidden="true">🥚</p>
-            <p className="mt-3 text-2xl font-black text-amber-100">
-              +{shownResult.goldenEggsGained} Golden Eggs
-            </p>
-          </div>
-        ) : shownResult?.type === "empty" ? (
-          <div className="my-8 rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-center">
-            <p className="text-sm text-zinc-300">No reward this time.</p>
+            </FlipRewardCard>
           </div>
         ) : (
           <div className="my-8 rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-center">
@@ -195,15 +165,6 @@ export default function SimpleOpenCrateModal({
         )}
 
         <div className="mt-5 flex justify-end gap-3">
-          {shownResult && crate.quantity > 0 && !externallyManaged && (
-            <button
-              type="button"
-              onClick={close}
-              className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold hover:bg-zinc-800"
-            >
-              Choose another crate
-            </button>
-          )}
           {!shownResult && !isPending && !externallyManaged && (
             <button
               type="button"
@@ -216,12 +177,6 @@ export default function SimpleOpenCrateModal({
           )}
         </div>
       </section>
-      <style jsx>{`
-        @keyframes simple-reveal {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-      `}</style>
     </div>
   );
 }

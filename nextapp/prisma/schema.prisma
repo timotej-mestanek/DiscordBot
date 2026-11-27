@@ -292,6 +292,7 @@ model ShopProduct {
   discord_price          Int?
   twitch_price           Int?
   active                 Boolean           @default(false)
+  removed_at             DateTime?
   add_to_inventory       Boolean           @default(false)
   activation_input_label String?
   streamerbot_action     String            @default("shop.redeemed")
