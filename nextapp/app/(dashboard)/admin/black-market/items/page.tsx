@@ -34,7 +34,7 @@ export default async function BlackMarketItemsPage() {
           <thead className="border-b border-zinc-800 text-xs uppercase tracking-wide text-zinc-500">
             <tr>
               <th className="px-4 py-3">Thumbnail</th>
-              <th className="px-4 py-3">ID / name</th>
+              <th className="px-4 py-3">Item</th>
               <th className="px-4 py-3">Group</th>
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">Max level</th>
@@ -44,7 +44,21 @@ export default async function BlackMarketItemsPage() {
           </thead>
           <tbody className="divide-y divide-zinc-800">
             {items.map((item) => (
-              <tr key={item.id}>
+              <tr
+                key={item.id}
+                style={{
+                  background:
+                    item.item_type === "progressive"
+                      ? "linear-gradient(105deg, rgba(245, 158, 11, 0.14), transparent 72%)"
+                      : item.item_type === "golden_eggs" || item.expiry === "permanent"
+                        ? "linear-gradient(105deg, rgba(244, 63, 94, 0.14), transparent 72%)"
+                        : item.expiry === "thirty_days"
+                          ? "linear-gradient(105deg, rgba(14, 165, 233, 0.14), transparent 72%)"
+                          : item.expiry === "seven_days"
+                            ? "linear-gradient(105deg, rgba(16, 185, 129, 0.14), transparent 72%)"
+                            : "linear-gradient(105deg, rgba(113, 113, 122, 0.12), transparent 72%)",
+                }}
+              >
                 <td className="px-4 py-3">
                   {(item.item_type === "progressive" ? item.levels[0]?.image_url : item.image_url) ? (
                     <Image
@@ -59,7 +73,6 @@ export default async function BlackMarketItemsPage() {
                 </td>
                 <td className="px-4 py-3">
                   <p className="font-semibold text-white">{item.name}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{item.id}</p>
                 </td>
                 <td className="px-4 py-3 text-zinc-300">{item.group}</td>
                 <td className="px-4 py-3 text-zinc-300">

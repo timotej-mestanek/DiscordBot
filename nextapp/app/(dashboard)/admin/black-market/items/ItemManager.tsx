@@ -219,11 +219,23 @@ export default function ItemManager({
           setError("");
           setOpen(true);
         }}
+        aria-label={item ? `Edit ${item.name}` : undefined}
+        title={item ? `Edit ${item.name}` : undefined}
         className={item
-          ? "rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500"
+          ? "flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:border-zinc-500 hover:text-white"
           : "rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500"}
       >
-        {item ? "Edit" : "Create Item"}
+        {item ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+            <path
+              d="m15 5 4 4M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+        ) : "Create Item"}
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">

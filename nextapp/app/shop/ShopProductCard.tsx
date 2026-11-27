@@ -186,6 +186,10 @@ export default function ShopProductCard({
     if (reward.expiry === "seven_days") return "border-emerald-500/30 bg-emerald-500/10 text-emerald-200";
     return "border-zinc-700 bg-zinc-800/60 text-zinc-200";
   };
+  const crateRewards = product.blackMarketCrateRewards ?? [];
+  const sortedCrateRewards = [...crateRewards].sort(
+    (first, second) => first.dropChance - second.dropChance,
+  );
 
   return (
     <article
@@ -213,24 +217,30 @@ export default function ShopProductCard({
       </div>
       {product.productType === "black_market_crate" && (
         <>
-          <button
-            type="button"
-            title={product.description || "Black Market crate"}
-            aria-label={`More information about ${product.name}`}
-            aria-expanded={showCrateInfo}
-            onClick={() => setShowCrateInfo((current) => !current)}
-            className="absolute right-2 top-2 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-black/70 text-xs font-bold text-white"
-          >
-            ?
-          </button>
-          {showCrateInfo && (
-            <div className="absolute right-2 top-10 z-20 max-h-64 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-950/95 p-3 text-left text-xs leading-4 text-zinc-200 shadow-xl">
+          <div className="group absolute left-2 right-2 top-2 z-20 flex flex-col items-end">
+            <button
+              type="button"
+              title={product.description || "Black Market crate"}
+              aria-label={`More information about ${product.name}`}
+              aria-expanded={showCrateInfo}
+              onClick={() => setShowCrateInfo((current) => !current)}
+              className="flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-black/70 text-xs font-bold text-white"
+            >
+              ?
+            </button>
+            <div
+              className={`absolute left-0 right-0 top-full max-h-64 overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-950/95 p-3 text-left text-xs leading-4 text-zinc-200 shadow-xl ${
+                showCrateInfo
+                  ? "block"
+                  : "hidden group-hover:block group-focus-within:block"
+              }`}
+            >
               {product.description && <p className="mb-2">{product.description}</p>}
               <p className="mb-2 font-bold text-white">Possible rewards</p>
-              {product.blackMarketCrateRewards?.length ? (
+              {sortedCrateRewards.length ? (
                 <>
                   <ul className="space-y-1.5">
-                    {product.blackMarketCrateRewards.map((reward, index) => {
+                    {sortedCrateRewards.map((reward, index) => {
                       const isRare =
                         reward.itemType === "progressive" ||
                         reward.itemType === "golden_eggs" ||
@@ -272,7 +282,7 @@ export default function ShopProductCard({
                   <p className="mt-2 text-right text-[10px] text-zinc-400">
                     No reward: {Math.max(
                       0,
-                      100 - product.blackMarketCrateRewards.reduce(
+                      100 - crateRewards.reduce(
                         (total, reward) => total + reward.dropChance,
                         0,
                       ),
@@ -283,7 +293,7 @@ export default function ShopProductCard({
                 <p className="text-zinc-400">No rewards configured.</p>
               )}
             </div>
-          )}
+          </div>
         </>
       )}
       <div className={`flex flex-1 flex-col px-2 text-center ${compact ? "pb-2 pt-1" : "pb-3 pt-1"}`}>
