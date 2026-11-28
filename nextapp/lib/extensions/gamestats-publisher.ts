@@ -1,4 +1,5 @@
 import {
+  isExtensionPubSubEnabled,
   isExtensionPubSubConfigured,
   publishExtensionBroadcast,
 } from "@/lib/extensions/pubsub";
@@ -77,6 +78,10 @@ async function getGameStatsPayload() {
 export function startGameStatsExtensionPublisher(): void {
   if (isRunning) return;
 
+  if (!isExtensionPubSubEnabled()) {
+    console.log("Game Stats Twitch Extension publishing is disabled.");
+    return;
+  }
   if (!isExtensionPubSubConfigured("gamestats")) {
     console.error(
       "Game Stats Twitch Extension publisher is disabled because PubSub is not configured.",

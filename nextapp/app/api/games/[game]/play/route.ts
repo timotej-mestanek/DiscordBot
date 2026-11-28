@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { isSameOriginRequest } from "@/lib/auth/admin";
 import {
-  authenticateTwitchApiRequest,
+  externalTokenTwitchAuth,
   type ServerAccessToken,
   type TwitchApiAccount,
 } from "@/lib/auth/twitch-user-access";
@@ -217,7 +217,7 @@ async function handlePost(
   let issuedServerToken: ServerAccessToken | null = null;
   if (isTwitchRequest) {
     try {
-      const authorization = await authenticateTwitchApiRequest(request);
+      const authorization = await externalTokenTwitchAuth(request);
       if (!authorization.ok) {
         return jsonResponse(
           request,
@@ -228,7 +228,7 @@ async function handlePost(
       account = authorization.account;
       issuedServerToken = authorization.serverAccessToken ?? null;
     } catch (error) {
-      console.error("Game Twitch authorization failed:", error);
+      console.error("externalTokenTwitchAuth failed:", error);
       return jsonResponse(
         request,
         { error: "Could not verify your Twitch account. Please try again." },

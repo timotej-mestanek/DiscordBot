@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  isExtensionPubSubEnabled,
   isExtensionPubSubConfigured,
   isExtensionPubSubConfigurationError,
   publishExtensionBroadcast,
@@ -11,6 +12,13 @@ const MIN_PUBLISH_INTERVAL_MS = 8_000;
 let lastPublishAt = 0;
 
 export async function POST() {
+  if (!isExtensionPubSubEnabled()) {
+    return NextResponse.json(
+      { error: "Twitch Extension PubSub publishing is disabled." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   if (!isExtensionPubSubConfigured("spotify")) {
     return NextResponse.json(
       { error: "Spotify Extension PubSub is not configured." },

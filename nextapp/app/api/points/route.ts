@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentAccount } from "@/lib/auth/session";
 import {
-  authenticateTwitchApiRequest,
+  externalTokenTwitchAuth,
   type ServerAccessToken,
 } from "@/lib/auth/twitch-user-access";
 import {
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 
   if (isTwitchWebOrigin(request.headers.get("origin"))) {
     try {
-      const authorization = await authenticateTwitchApiRequest(request);
+      const authorization = await externalTokenTwitchAuth(request);
       if (!authorization.ok) {
         return jsonResponse(
           request,
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
       identities = authorization.account.identities;
       serverAccessToken = authorization.serverAccessToken;
     } catch (error) {
-      console.error("Twitch points authorization failed:", error);
+      console.error("externalTokenTwitchAuth failed:", error);
       return jsonResponse(
         request,
         { error: "Could not verify your Twitch account. Please try again." },

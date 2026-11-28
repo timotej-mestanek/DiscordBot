@@ -6,6 +6,10 @@ const MAX_MESSAGE_BYTES = 5_000;
 
 export type ExtensionPubSubTarget = "spotify" | "gamestats";
 
+export function isExtensionPubSubEnabled(): boolean {
+  return process.env.TWITCH_EXTENSION_PUBSUB_ENABLED === "true";
+}
+
 function getExtensionPubSubConfig(target: ExtensionPubSubTarget) {
   const extensionId =
     target === "spotify"
@@ -78,6 +82,10 @@ export async function publishExtensionBroadcast(
   message: unknown,
   target: ExtensionPubSubTarget,
 ): Promise<void> {
+  if (!isExtensionPubSubEnabled()) {
+    throw new Error("Twitch Extension PubSub publishing is disabled.");
+  }
+
   const { extensionId, encodedSecret, broadcasterId } =
     getExtensionPubSubConfig(target);
   if (!extensionId || !encodedSecret || !broadcasterId) {

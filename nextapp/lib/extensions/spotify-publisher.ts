@@ -1,4 +1,5 @@
 import {
+  isExtensionPubSubEnabled,
   isExtensionPubSubConfigured,
   publishExtensionBroadcast,
 } from "@/lib/extensions/pubsub";
@@ -12,6 +13,10 @@ let isRunning = false;
 export function startSpotifyExtensionPublisher(): void {
   if (isRunning) return;
 
+  if (!isExtensionPubSubEnabled()) {
+    console.log("Spotify Twitch Extension publishing is disabled.");
+    return;
+  }
   if (!isExtensionPubSubConfigured("spotify")) {
     console.error(
       "Spotify Twitch Extension publisher is disabled because PubSub is not configured.",

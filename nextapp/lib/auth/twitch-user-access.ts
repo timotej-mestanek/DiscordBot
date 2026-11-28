@@ -7,12 +7,7 @@ const TWITCH_VALIDATE_URL = "https://id.twitch.tv/oauth2/validate";
 const SERVER_ACCESS_TOKEN_TTL_SECONDS = 900;
 const TWITCH_USER_ID_PATTERN = /^\d{1,20}$/;
 
-export type ValidatedTwitchUser = {
-  userId: string;
-  login: string;
-  scopes: string[];
-  expiresIn: number;
-};
+export type ValidatedTwitchUser = { userId: string };
 
 export type ServerAccessToken = {
   server_access_token: string;
@@ -125,27 +120,16 @@ export async function validateTwitchAccessToken(
   if (
     !isRecord(body) ||
     typeof body.user_id !== "string" ||
-    !TWITCH_USER_ID_PATTERN.test(body.user_id) ||
-    typeof body.login !== "string" ||
-    !Array.isArray(body.scopes) ||
-    !body.scopes.every((scope) => typeof scope === "string") ||
-    typeof body.expires_in !== "number" ||
-    !Number.isSafeInteger(body.expires_in) ||
-    body.expires_in <= 0
+    !TWITCH_USER_ID_PATTERN.test(body.user_id)
   ) {
-    console.error("Twitch access token validation returned an unexpected response.");
-    throw new Error("Twitch access token validation returned an invalid response.");
+    console.error("Twitch token validation response did not include a valid user ID.");
+    throw new Error("Twitch token validation response did not include a valid user ID.");
   }
 
-  return {
-    userId: body.user_id,
-    login: body.login,
-    scopes: body.scopes,
-    expiresIn: body.expires_in,
-  };
+  return { userId: body.user_id };
 }
 
-export async function authenticateTwitchApiRequest(
+export async function externalTokenTwitchAuth(
   request: Request,
 ): Promise<TwitchApiAuthorization> {
   const authorization = request.headers.get("authorization");

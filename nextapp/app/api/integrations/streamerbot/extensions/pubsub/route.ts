@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { authorizeStreamerBotRequest } from "@/lib/integrations/streamerbot";
 import { getCommunityLeaderboardSnapshot } from "@/lib/community-leaderboards";
 import {
+  isExtensionPubSubEnabled,
   isExtensionPubSubConfigurationError,
   publishExtensionBroadcast,
 } from "@/lib/extensions/pubsub";
@@ -64,6 +65,12 @@ export async function POST(request: Request) {
   }
   if (authorization === "unauthorized") {
     return NextResponse.json({ error: "Neplatná autorizace." }, { status: 401 });
+  }
+  if (!isExtensionPubSubEnabled()) {
+    return NextResponse.json(
+      { error: "Twitch Extension PubSub publishing is disabled." },
+      { status: 503 },
+    );
   }
 
   let body: unknown;
