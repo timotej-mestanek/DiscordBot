@@ -3,13 +3,26 @@ import { createStat } from "@/lib/db/stats";
 import { getStream } from "@/lib/services/twitchService";
 import { getUserFromString } from "@/lib/thirdparty/twitch";
 import { Command } from "@/lib/types";
+import { twitchCorsOptions, withTwitchCors } from "@/lib/http/twitch-cors";
 
+const CORS = { methods: "GET, OPTIONS" };
 
-export async function GET(){ 
-    const data = await getStream("n4jtik",1);
-    return Response.json({
-        data
-    })
+export function OPTIONS(request: Request) {
+    return twitchCorsOptions(request, CORS);
+}
+
+export async function GET(request: Request) {
+    try {
+        const data = await getStream("n4jtik",1);
+        return withTwitchCors(Response.json({ data }), request, CORS);
+    } catch (error) {
+        console.error("Entity stream endpoint failed:", error);
+        return withTwitchCors(
+            Response.json({ error: "Could not load stream data." }, { status: 500 }),
+            request,
+            CORS,
+        );
+    }
 }
 
 

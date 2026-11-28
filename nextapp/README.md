@@ -83,6 +83,17 @@ The public home page checks the broadcaster's current live status through the Tw
 
 `GET /api/shop` returns the active, non-removed standard shop products as JSON in a `{ "products": [...] }` object. It is public and does not require the server access token; the response contains display and price fields only, not account inventory or internal delivery settings. Black Market products are not included.
 
+The public data endpoints `/api/shop`, `/api/points/ranking`, `/api/twitch/live`,
+`/api/overlays/now-playing`, `/api/overlays/top-clip`, `/api/overlays/pubg`,
+`/api/stats`, `/api/entity`, and `/api/csdata` allow CORS from exactly
+`https://www.twitch.tv`. `/api/points` returns account-specific balances and
+therefore requires authentication: its first Twitch-origin request accepts
+`X-Twitch-Access-Token` and includes a server token in the response; later
+requests use `Authorization: Bearer <server_access_token>`. No cross-origin
+cookies are enabled. Emote/overlay JSON maps and `/api/interesting` and
+`/api/ttv-commands` already publish wildcard CORS headers. Admin, OAuth, and
+private endpoints remain protected and are not opened to Twitch-origin access.
+
 Black Market crates require an event end date and can require a matching crate-specific key. Configure crate and key products in the shop editor; purchases use either linked Discord or Twitch points and add the item directly to the buyer's Black Market inventory. Normal crate items can be permanent, expire 7 or 30 days after acquisition, or expire when the crate event ends. The migration assigns legacy crates without an end date a temporary end date 30 days after their start (or creation) time; review those dates in the crate admin before relying on them.
 
 Black Market items can also be individually enabled for direct sale from the item editor, with optional Discord and/or Twitch point prices. Enabled items are available through the end of the current season, taken from the latest end date of active Black Market crates. Purchased items are added to the Black Market inventory; users activate them with **Use**. Items with an ownership duration of 7 or 30 days expire from acquisition, while permanent items remain after the season. Items set to expire at the end of the season use the season end date and are automatically activated.
@@ -90,8 +101,8 @@ Black Market items can also be individually enabled for direct sale from the ite
 ### Twitch user and server access tokens
 
 The server-only helpers in [`lib/auth/twitch-user-access.ts`](./lib/auth/twitch-user-access.ts)
-provide the token-validation and signing pieces for a future user-facing API flow.
-They are not currently called by an API route, shop action, or frontend code.
+provide the token-validation and signing pieces used by the game play endpoint
+for cross-origin requests from Twitch.
 
 - `validateTwitchAccessToken(accessToken)` sends the token to Twitch's
   `/oauth2/validate` endpoint using the `OAuth` authorization scheme. It requires
@@ -111,10 +122,25 @@ They are not currently called by an API route, shop action, or frontend code.
   return `null`; signing-secret configuration errors throw. The token is signed,
   not encrypted.
 
-A future endpoint can validate the Twitch token once, issue a server token for
-the returned `userId`, and use local server-token validation on subsequent
-requests. Endpoint authorization, action handling, token storage, and refresh
-behavior have not been implemented here.
+`POST /api/games/coin/play`, `/api/games/roulette/play`, and
+`/api/games/dice/play` allow cross-origin requests from exactly
+`https://www.twitch.tv`. The endpoint answers `OPTIONS` preflights and includes
+CORS headers on its JSON responses. It does not allow cross-origin cookies:
+
+1. For the first play, send the user's Twitch access token in the
+   `X-Twitch-Access-Token` header with the normal game JSON body
+   (`currency`, `amount`, and `selection`). The Twitch identity must already be
+   linked to an account in this app.
+2. On a successful play, the normal game result also includes
+   `server_access_token` and `expires_in` (`900` seconds).
+3. Keep that server token temporarily and send later plays with
+   `Authorization: Bearer <server_access_token>`. These requests are validated
+   locally without calling Twitch. If the server token expires, omit the
+   `Authorization` header and send a fresh `X-Twitch-Access-Token` to reauthorize.
+
+The same token flow is supported by `GET /api/points` for account balances.
+Same-origin game and points requests continue to use the existing app session.
+The public `GET /api/shop` catalog endpoint does not require either token.
 
 ### Emote extension JSON
 

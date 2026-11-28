@@ -4,6 +4,16 @@ import { NextResponse } from "next/server";
 import { getCurrentAccount } from "@/lib/auth/session";
 import { isSameOriginRequest } from "@/lib/auth/admin";
 import {
+  authenticateTwitchApiRequest,
+  type ServerAccessToken,
+  type TwitchApiAccount,
+} from "@/lib/auth/twitch-user-access";
+import {
+  isTwitchWebOrigin,
+  twitchCorsOptions,
+  withTwitchCors,
+} from "@/lib/http/twitch-cors";
+import {
   changePointBalance,
   InsufficientPointsError,
   isSupportedPointCurrency,
@@ -16,7 +26,13 @@ const redNumbers = new Set([
   1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
 ]);
 
+const GAME_CORS = {
+  methods: "POST, OPTIONS",
+  headers: "Authorization, Content-Type, X-Twitch-Access-Token",
+};
+
 type Game = "coin" | "roulette" | "dice";
+type GameAccount = TwitchApiAccount;
 type RouletteColor = "red" | "black" | "green";
 type Selection =
   | { kind: "coin"; side: "heads" | "tails" }
@@ -30,6 +46,14 @@ type GameVisual =
   | { kind: "dice"; first: number; second: number; sum: number };
 
 class InvalidBetError extends Error {}
+
+function jsonResponse(
+  request: Request,
+  body: unknown,
+  init?: ResponseInit,
+): Response {
+  return withTwitchCors(NextResponse.json(body, init), request, GAME_CORS);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -176,21 +200,60 @@ function roll(
   throw new InvalidBetError("Select a valid bet for this game.");
 }
 
-export async function POST(
+export async function OPTIONS(request: Request) {
+  return twitchCorsOptions(request, GAME_CORS);
+}
+
+async function handlePost(
   request: Request,
   { params }: { params: Promise<{ game: string }> },
 ) {
-  if (!isSameOriginRequest(request)) {
-    return NextResponse.json({ error: "Invalid request." }, { status: 403 });
+  const isTwitchRequest = isTwitchWebOrigin(request.headers.get("origin"));
+  if (!isTwitchRequest && !isSameOriginRequest(request)) {
+    return jsonResponse(request, { error: "Invalid request." }, { status: 403 });
   }
-  const account = await getCurrentAccount();
+
+  let account: GameAccount | null;
+  let issuedServerToken: ServerAccessToken | null = null;
+  if (isTwitchRequest) {
+    try {
+      const authorization = await authenticateTwitchApiRequest(request);
+      if (!authorization.ok) {
+        return jsonResponse(
+          request,
+          { error: authorization.error },
+          { status: authorization.status },
+        );
+      }
+      account = authorization.account;
+      issuedServerToken = authorization.serverAccessToken ?? null;
+    } catch (error) {
+      console.error("Game Twitch authorization failed:", error);
+      return jsonResponse(
+        request,
+        { error: "Could not verify your Twitch account. Please try again." },
+        { status: 503 },
+      );
+    }
+  } else {
+    account = await getCurrentAccount();
+  }
+
   if (!account) {
-    return NextResponse.json({ error: "Log in to play." }, { status: 401 });
+    return jsonResponse(
+      request,
+      {
+        error: isTwitchRequest
+          ? "Link your Twitch account before playing."
+          : "Log in to play.",
+      },
+      { status: isTwitchRequest ? 403 : 401 },
+    );
   }
 
   const { game: gameParam } = await params;
   if (gameParam !== "coin" && gameParam !== "roulette" && gameParam !== "dice") {
-    return NextResponse.json({ error: "Game not found." }, { status: 404 });
+    return jsonResponse(request, { error: "Game not found." }, { status: 404 });
   }
   const game: Game = gameParam;
 
@@ -198,14 +261,15 @@ export async function POST(
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request data." }, { status: 400 });
+    return jsonResponse(request, { error: "Invalid request data." }, { status: 400 });
   }
   if (
     !isRecord(body) ||
     !isSupportedPointCurrency(body.currency) ||
     !isIntegerInRange(body.amount, 1, MAX_POINT_BALANCE)
   ) {
-    return NextResponse.json(
+    return jsonResponse(
+      request,
       { error: "Choose a currency and enter a positive whole-number bet." },
       { status: 400 },
     );
@@ -213,7 +277,11 @@ export async function POST(
 
   const selection = parseSelection(game, body.selection);
   if (!selection) {
-    return NextResponse.json({ error: "Select a valid bet for this game." }, { status: 400 });
+    return jsonResponse(
+      request,
+      { error: "Select a valid bet for this game." },
+      { status: 400 },
+    );
   }
 
   const currency = body.currency;
@@ -222,7 +290,8 @@ export async function POST(
     currency === "discord" ? item.provider === "discord" : item.provider === "twitch",
   );
   if (!identity) {
-    return NextResponse.json(
+    return jsonResponse(
+      request,
       { error: "Link the selected Twitch or Discord account before betting." },
       { status: 400 },
     );
@@ -287,22 +356,44 @@ export async function POST(
         visual: outcome.visual,
       };
     });
-    return NextResponse.json(result, {
+    return jsonResponse(
+      request,
+      { ...result, ...(issuedServerToken ?? {}) },
+      {
       headers: { "Cache-Control": "no-store, max-age=0" },
-    });
+      },
+    );
   } catch (error) {
     if (error instanceof InsufficientPointsError) {
-      return NextResponse.json(
+      return jsonResponse(
+        request,
         { error: "Your bet cannot exceed your current balance." },
         { status: 409 },
       );
     }
     if (error instanceof InvalidBetError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      return jsonResponse(request, { error: error.message }, { status: 400 });
     }
     console.error("Game play failed:", error);
-    return NextResponse.json(
+    return jsonResponse(
+      request,
       { error: "Could not complete the game. Your bet was not charged." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ game: string }> },
+) {
+  try {
+    return await handlePost(request, context);
+  } catch (error) {
+    console.error("Game play request failed:", error);
+    return jsonResponse(
+      request,
+      { error: "Could not complete the game request." },
       { status: 500 },
     );
   }
