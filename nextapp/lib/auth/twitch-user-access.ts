@@ -97,8 +97,6 @@ async function getTwitchAccountForUserId(
 export async function validateTwitchAccessToken(
   accessToken: string,
 ): Promise<ValidatedTwitchUser | null> {
-  const clientId = process.env.TWITCH_CLIENT_ID;
-  if (!clientId) throw new Error("Twitch app client ID is not configured.");
   if (
     !accessToken ||
     accessToken.length > 4096 ||
@@ -126,7 +124,6 @@ export async function validateTwitchAccessToken(
   }
   if (
     !isRecord(body) ||
-    typeof body.client_id !== "string" ||
     typeof body.user_id !== "string" ||
     !TWITCH_USER_ID_PATTERN.test(body.user_id) ||
     typeof body.login !== "string" ||
@@ -139,8 +136,6 @@ export async function validateTwitchAccessToken(
     console.error("Twitch access token validation returned an unexpected response.");
     throw new Error("Twitch access token validation returned an invalid response.");
   }
-
-  if (body.client_id !== clientId) return null;
 
   return {
     userId: body.user_id,

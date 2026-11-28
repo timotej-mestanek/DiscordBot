@@ -105,13 +105,12 @@ provide the token-validation and signing pieces used by the game play endpoint
 for cross-origin requests from Twitch.
 
 - `validateTwitchAccessToken(accessToken)` sends the token to Twitch's
-  `/oauth2/validate` endpoint using the `OAuth` authorization scheme. It requires
-  `TWITCH_CLIENT_ID` and accepts only tokens belonging to that Twitch application.
-  A valid result contains the Twitch `userId`, `login`, granted `scopes`, and the
-  Twitch token's remaining `expiresIn` seconds. Empty, oversized,
-  whitespace-padded, invalid (HTTP 401), or wrong-application tokens return
-  `null`. Missing configuration or an unexpected Twitch response throws an
-  error.
+  `/oauth2/validate` endpoint using the `OAuth` authorization scheme. It does not
+  require or compare a local `TWITCH_CLIENT_ID`; Twitch validates the supplied
+  token and provides the verified `user_id`. A valid result contains that
+  `userId`, `login`, granted `scopes`, and the Twitch token's remaining
+  `expiresIn` seconds. Empty, oversized, whitespace-padded, or invalid (HTTP
+  401) tokens return `null`. An unexpected Twitch response throws an error.
 - `createServerAccessToken(userId)` creates a signed server token for a numeric
   Twitch user ID. It returns `{ server_access_token, expires_in }`, with a
   15-minute (`900` second) lifetime. Signing requires
