@@ -80,7 +80,7 @@ export default function InventoryPanel({
               : [],
         ),
       );
-      setMessage("Item redeemed and queued for Streamer.bot.");
+      setMessage("Item redeemed and queued for delivery.");
       return true;
     } catch (error) {
       console.error("Inventory item redemption failed:", error);

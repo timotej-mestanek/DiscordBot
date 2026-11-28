@@ -115,8 +115,8 @@ export default function ShopProductCard({
       if (!result.addToInventory) {
         onNotice(
           result.deliveryEventId
-            ? "Purchased and queued for Streamer.bot."
-            : "Purchased. The item was not configured for Streamer.bot delivery.",
+            ? "Purchased and queued for delivery."
+            : "Purchased. This item is not configured for delivery.",
         );
         return;
       }
@@ -155,7 +155,7 @@ export default function ShopProductCard({
         return;
       }
       onQuantityChange(result.quantity);
-      onNotice("Redeemed and queued for Streamer.bot.");
+      onNotice("Redeemed and queued for delivery.");
     } catch (error) {
       console.error("Shop item redemption request failed:", error);
       onNotice("The item could not be redeemed.", true);

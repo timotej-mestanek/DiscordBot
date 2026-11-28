@@ -642,8 +642,8 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
       }
       setMessage(
         quantity > 0
-          ? `Effect queued for Streamer.bot. Uses remaining: ${quantity}.`
-          : "Effect queued for Streamer.bot. This use was consumed; buy another in the shop to apply another effect.",
+          ? `Effect queued for delivery. Uses remaining: ${quantity}.`
+          : "Effect queued for delivery. This use was consumed; buy another in the shop to apply another effect.",
       );
     } catch (error) {
       console.error("LED effect request failed:", error);

@@ -263,7 +263,7 @@ export default function ShopAdminManager({
       !(await confirm({
         title: "Reverse this purchase?",
         message:
-          "Stop retries and reverse this purchase? Streamer.bot may already have applied the action before its error was recorded.",
+          "Stop retries and reverse this purchase? The item may already have been applied even though delivery is marked as failed.",
         confirmLabel: "Reverse purchase",
         danger: true,
       }))
@@ -321,7 +321,7 @@ export default function ShopAdminManager({
       !(await confirm({
         title: "Cancel failed deliveries?",
         message:
-          "Cancel every failed, still-pending shop delivery and refund or restore its item? Streamer.bot may already have applied some actions before their errors were recorded.",
+          "Cancel every failed, still-pending delivery and refund or restore its item? Some items may already have been applied even though delivery is marked as failed.",
         confirmLabel: "Cancel deliveries",
         danger: true,
       }))

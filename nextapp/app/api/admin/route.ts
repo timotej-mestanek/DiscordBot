@@ -111,7 +111,7 @@ async function revertShopOperation(adminId: string, logId: string) {
           });
           if (cancelled.count !== 1) {
             throw new ShopRevertError(
-              "The Streamer.bot event started delivery and cannot be safely reverted.",
+              "This operation cannot be safely reverted because delivery may have started.",
             );
           }
         }
@@ -185,7 +185,7 @@ async function revertShopOperation(adminId: string, logId: string) {
           });
           if (cancelled.count !== 1) {
             throw new ShopRevertError(
-              "The Streamer.bot event started delivery and cannot be safely restored.",
+              "This operation cannot be safely restored because delivery may have started.",
             );
           }
         }
