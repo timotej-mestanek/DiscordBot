@@ -52,6 +52,7 @@ Copy the new integration settings from `.env.example` into `.env` and configure:
 
 - `APP_URL` as the public site origin (defaults to `https://najtik.stream` in the production container). Set it to your site's origin if your domain differs; for local development use `http://localhost:3000` (or `http://localhost:3001` through Docker Compose). This must be the browser-facing site URL, never the container bind address `0.0.0.0`.
 - `/private` uses `PRIVATE_PAGE_USERNAME` and `PRIVATE_PAGE_PASSWORD` for its standalone login. Set `PRIVATE_PAGE_COOKIE_SECRET` to a random secret of at least 32 bytes; the login form is required on every page load, and a short-lived HttpOnly cookie authorizes its follow-up content request.
+- `SERVER_ACCESS_TOKEN_SECRET` must be a random secret of at least 32 bytes. It signs short-lived (15-minute) server access tokens for validated Twitch users.
 - Set `DISCORD_LOGIN_REDIRECT_URI`, `TWITCH_LOGIN_REDIRECT_URI`, `DISCORD_OAUTH_REDIRECT_URI`, `TWITCH_LINK_REDIRECT_URI`, and `SPOTIFY_REDIRECT_URI` to callback URLs on that public domain and register the exact values with each provider. Use localhost callback URLs only for local development.
 - `INITIAL_ADMIN_TWITCH_LOGIN` (lowercase Twitch login) or `INITIAL_ADMIN_TWITCH_ID` to grant the first admin role when that Twitch account logs in.
 - `STREAMERBOT_INGEST_TOKEN` with a long random secret. Streamer.bot must call `POST /api/integrations/streamerbot/points` over HTTPS with `Authorization: Bearer <token>` and JSON such as `{"eventId":"unique-event-id","twitchUserId":"123456","delta":25}`. Use a unique event ID for each change; retries are idempotent, and a delta cannot make the balance negative.
@@ -80,9 +81,40 @@ The public Twitch Channel Points balance is not available through the supported 
 
 The public home page checks the broadcaster's current live status through the Twitch Helix API (`TWITCH_BROADCASTER_LOGIN`) and refreshes it while open; Spotify playback and its overlay stay hidden when Twitch reports the channel offline. Upcoming stream times are managed in Dashboard → Admin. Admins manage all shop entries through one shared editor on `/shop`; each entry can be configured to be used immediately when purchased or added to the account inventory for later use. Shop purchases, uses, and configuration changes are recorded in the admin log and can be reverted there. LED editor access uses inventory purchases; keyframes snap to 60 fps and the effect is included in the same queued shop event as any other redemption. Its configured Streamer.bot action decides how to apply the effect (for example, forward it to a device). Public point, chat profanity, gambling, and event-statistic rankings are available at `/leaderboards`.
 
+`GET /api/shop` returns the active, non-removed standard shop products as JSON in a `{ "products": [...] }` object. It is public and does not require the server access token; the response contains display and price fields only, not account inventory or internal delivery settings. Black Market products are not included.
+
 Black Market crates require an event end date and can require a matching crate-specific key. Configure crate and key products in the shop editor; purchases use either linked Discord or Twitch points and add the item directly to the buyer's Black Market inventory. Normal crate items can be permanent, expire 7 or 30 days after acquisition, or expire when the crate event ends. The migration assigns legacy crates without an end date a temporary end date 30 days after their start (or creation) time; review those dates in the crate admin before relying on them.
 
 Black Market items can also be individually enabled for direct sale from the item editor, with optional Discord and/or Twitch point prices. Enabled items are available through the end of the current season, taken from the latest end date of active Black Market crates. Purchased items are added to the Black Market inventory; users activate them with **Use**. Items with an ownership duration of 7 or 30 days expire from acquisition, while permanent items remain after the season. Items set to expire at the end of the season use the season end date and are automatically activated.
+
+### Twitch user and server access tokens
+
+The server-only helpers in [`lib/auth/twitch-user-access.ts`](./lib/auth/twitch-user-access.ts)
+provide the token-validation and signing pieces for a future user-facing API flow.
+They are not currently called by an API route, shop action, or frontend code.
+
+- `validateTwitchAccessToken(accessToken)` sends the token to Twitch's
+  `/oauth2/validate` endpoint using the `OAuth` authorization scheme. It requires
+  `TWITCH_CLIENT_ID` and accepts only tokens belonging to that Twitch application.
+  A valid result contains the Twitch `userId`, `login`, granted `scopes`, and the
+  Twitch token's remaining `expiresIn` seconds. Empty, oversized,
+  whitespace-padded, invalid (HTTP 401), or wrong-application tokens return
+  `null`. Missing configuration or an unexpected Twitch response throws an
+  error.
+- `createServerAccessToken(userId)` creates a signed server token for a numeric
+  Twitch user ID. It returns `{ server_access_token, expires_in }`, with a
+  15-minute (`900` second) lifetime. Signing requires
+  `SERVER_ACCESS_TOKEN_SECRET` to contain at least 32 bytes.
+- `validateServerAccessToken(token)` checks the token locally; it does not call
+  Twitch. It verifies the HMAC-SHA256 signature and the token format, user ID,
+  and expiry, then returns `{ userId, expiresAt }`. Invalid or expired tokens
+  return `null`; signing-secret configuration errors throw. The token is signed,
+  not encrypted.
+
+A future endpoint can validate the Twitch token once, issue a server token for
+the returned `userId`, and use local server-token validation on subsequent
+requests. Endpoint authorization, action handling, token storage, and refresh
+behavior have not been implemented here.
 
 ### Emote extension JSON
 
