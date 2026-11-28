@@ -17,7 +17,7 @@ export default function ItemReveal({
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-950/45 p-5 backdrop-blur-md">
       <section
         aria-live="polite"
-        className="w-full max-w-sm animate-[item-reveal_500ms_cubic-bezier(.16,1,.3,1)_both] rounded-3xl border border-violet-500/50 bg-zinc-950/95 p-5 text-center shadow-2xl shadow-violet-500/20 motion-reduce:animate-none"
+        className="w-full max-w-sm animate-[item-reveal_500ms_cubic-bezier(.16,1,.3,1)_both] rounded-3xl  p-5 text-center motion-reduce:animate-none"
       >
         <FlipRewardCard
           result={result}

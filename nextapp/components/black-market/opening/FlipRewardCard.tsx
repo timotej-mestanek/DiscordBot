@@ -52,7 +52,7 @@ export default function FlipRewardCard({
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-xs text-center">
+    <div className={`mx-auto w-full max-w-xs text-center flex justify-center ${revealed ? "animate-pulse flex-col items-center" : ""}`}>
       <div className="[perspective:1200px]">
         <button
           type="button"
@@ -102,9 +102,6 @@ export default function FlipRewardCard({
                 </span>
               )}
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-4 pb-4 pt-16">
-                <span className="block text-xs font-bold uppercase tracking-widest text-violet-200">
-                  {result.type === "empty" ? "Crate result" : "You found"}
-                </span>
                 <span className="mt-1 block text-xl font-black text-white">{title}</span>
               </span>
             </span>
@@ -112,7 +109,7 @@ export default function FlipRewardCard({
         </button>
       </div>
       {revealed ? (
-        <div aria-live="polite">
+        <div aria-live="polite" className="absolute inset-x-0 -bottom-35 mt-5 flex flex-col items-center justify-center text-center">
           <h2 className="mt-5 text-2xl font-black text-white">{title}</h2>
           <p className={`mt-1 text-sm font-semibold ${
             result.type === "duplicate"
@@ -131,9 +128,7 @@ export default function FlipRewardCard({
           {children}
         </div>
       ) : (
-        <p className="mt-4 text-sm font-semibold text-violet-200">
-          Click the card to reveal your reward
-        </p>
+        <></>
       )}
     </div>
   );
