@@ -54,7 +54,16 @@ export async function GET(request: Request): Promise<Response> {
           }
         }
 
-        return serializeSortedObject(entries);
+        const imageUrlsById = new Map(entries.map(([id, metadata]) => [id, metadata.u]));
+        const deduplicatedEntries = entries.filter(([id, metadata]) => {
+          const durationVariant = /^(.+)-\d+$/.exec(id);
+          if (!durationVariant) return true;
+
+          const baseImageUrl = imageUrlsById.get(durationVariant[1]);
+          return baseImageUrl !== metadata.u;
+        });
+
+        return serializeSortedObject(deduplicatedEntries);
       },
     );
 
