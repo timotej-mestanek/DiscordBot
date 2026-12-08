@@ -55,7 +55,9 @@ export default async function Home() {
   });
   const twitchLogin = process.env.TWITCH_BROADCASTER_LOGIN?.trim() || "n4jtik";
   const twitchUrl = `https://www.twitch.tv/${encodeURIComponent(twitchLogin)}`;
-  const discordUrl = safeExternalUrl(process.env.NEXT_PUBLIC_DISCORD_URL);
+  const discordUrl =
+    safeExternalUrl(process.env.NEXT_PUBLIC_DISCORD_URL) ??
+    "https://discord.gg/HXQXs6KGvz";
   const instagramUrl = safeExternalUrl(process.env.NEXT_PUBLIC_INSTAGRAM_URL);
   const contactUrl = discordUrl ?? instagramUrl ?? twitchUrl;
   const contactLabel = discordUrl

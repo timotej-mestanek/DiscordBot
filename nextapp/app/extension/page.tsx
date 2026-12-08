@@ -76,6 +76,7 @@ export default async function ExtensionPage() {
             Pridáva do Twitchu vlastný overlay s hrami a ďalšími funkciami.
           </p>
         </section>
+
       </div>
     </main>
   );
