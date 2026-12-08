@@ -24,6 +24,16 @@
   --shadow-panel: 0 18px 56px rgb(0 0 0 / 38%);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 .app-page [role="alert"] {
   min-height: 3.25rem;
   max-height: 5.25rem;
