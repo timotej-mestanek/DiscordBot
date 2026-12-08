@@ -316,7 +316,7 @@ export default async function DashboardPage({
             <section>
               <Link
                 href="/dashboard?view=user&tab=inventory"
-                className="mb-4 inline-flex min-h-9 items-center text-sm font-semibold text-violet-300 hover:text-violet-200"
+                className="mb-4 inline-flex min-h-9 items-center text-sm font-semibold text-sky-300 hover:text-sky-200"
               >
                 ← Back to inventory
               </Link>
@@ -358,7 +358,7 @@ export default async function DashboardPage({
                   {!identity && (
                     <a
                       href={`/api/login/${provider}`}
-                      className="mt-3 inline-flex min-h-9 items-center justify-center rounded-md bg-violet-600 px-3 text-sm font-semibold transition-colors hover:bg-violet-500"
+                      className="mt-3 inline-flex min-h-9 items-center justify-center rounded-md bg-sky-600 px-3 text-sm font-semibold transition-colors hover:bg-sky-500"
                     >
                       Connect {label}
                     </a>

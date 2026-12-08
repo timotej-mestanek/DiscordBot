@@ -60,7 +60,7 @@ export default function FlipRewardCard({
           aria-label={revealed ? `Revealed reward: ${title}` : "Click to reveal your reward"}
           aria-expanded={revealed}
           onClick={onReveal}
-          className="block aspect-[3/4] w-full rounded-2xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300 disabled:cursor-default"
+          className="block aspect-[3/4] w-full rounded-2xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 disabled:cursor-default"
         >
           <span
             className="relative block h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
@@ -70,18 +70,18 @@ export default function FlipRewardCard({
             }}
           >
             <span
-              className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-violet-400/70 bg-gradient-to-br from-violet-950 via-zinc-950 to-indigo-950 p-5 shadow-2xl shadow-violet-500/20"
+              className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-sky-400/70 bg-gradient-to-br from-sky-950 via-zinc-950 to-sky-950 p-5 shadow-2xl shadow-sky-500/20"
               style={{ backfaceVisibility: "hidden" }}
             >
-              <span className="absolute inset-2 rounded-xl border border-violet-300/25" />
-              <span className="text-7xl font-light text-violet-200" aria-hidden="true">◇</span>
-              <span className="mt-5 text-xs font-bold uppercase tracking-[0.3em] text-violet-200">
+              <span className="absolute inset-2 rounded-xl border border-sky-300/25" />
+              <span className="text-7xl font-light text-sky-200" aria-hidden="true">◇</span>
+              <span className="mt-5 text-xs font-bold uppercase tracking-[0.3em] text-sky-200">
                 Black Market
               </span>
               <span className="mt-3 text-sm font-semibold text-white">Click to reveal</span>
             </span>
             <span
-              className="absolute inset-0 overflow-hidden rounded-2xl border border-violet-400/70 bg-zinc-950 shadow-2xl shadow-violet-500/20"
+              className="absolute inset-0 overflow-hidden rounded-2xl border border-sky-400/70 bg-zinc-950 shadow-2xl shadow-sky-500/20"
               style={{
                 backfaceVisibility: "hidden",
                 transform: "rotateY(180deg)",
@@ -121,7 +121,7 @@ export default function FlipRewardCard({
             {status}
           </p>
           {expiryLabel && (
-            <p className="mt-2 text-sm text-violet-200">
+            <p className="mt-2 text-sm text-sky-200">
               {expiryLabel}{expiryDate ? ` · expires ${expiryDate}` : ""}
             </p>
           )}

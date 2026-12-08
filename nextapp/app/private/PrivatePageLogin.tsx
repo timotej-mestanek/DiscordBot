@@ -87,7 +87,7 @@ export default function PrivatePageLogin() {
               type="text"
               autoComplete="off"
               required
-              className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-violet-500"
+              className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-sky-500"
             />
           </label>
 
@@ -98,7 +98,7 @@ export default function PrivatePageLogin() {
               type="password"
               autoComplete="new-password"
               required
-              className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-violet-500"
+              className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-sky-500"
             />
           </label>
 
@@ -111,7 +111,7 @@ export default function PrivatePageLogin() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-violet-600 px-4 py-2 font-medium hover:bg-violet-500 disabled:opacity-60"
+            className="w-full rounded-md bg-sky-600 px-4 py-2 font-medium hover:bg-sky-500 disabled:opacity-60"
           >
             {isSubmitting ? "Overujem..." : "Prihlásiť sa"}
           </button>

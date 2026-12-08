@@ -27,7 +27,7 @@ export default function ItemReveal({
           <button
             type="button"
             onClick={onClose}
-            className="mt-6 w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white hover:bg-violet-500"
+            className="mt-6 w-full rounded-xl bg-sky-600 px-5 py-3 font-bold text-white hover:bg-sky-500"
           >
             Nice!
           </button>

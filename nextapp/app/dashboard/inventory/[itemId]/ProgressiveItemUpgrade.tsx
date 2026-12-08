@@ -92,7 +92,7 @@ export default function ProgressiveItemUpgrade({
       </Link>
       <header className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
             Progressive item
           </p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">{item.name}</h1>
@@ -122,7 +122,7 @@ export default function ProgressiveItemUpgrade({
                 onClick={() => setSelectedLevel(levelNumber)}
                 className={`flex min-h-16 items-center gap-2 rounded-xl p-2 text-left transition ${
                   active
-                    ? "bg-violet-600/30 ring-1 ring-violet-400"
+                    ? "bg-sky-600/30 ring-1 ring-sky-400"
                     : unlocked
                       ? "bg-zinc-900 hover:bg-zinc-800"
                       : "bg-zinc-950 text-zinc-500 hover:bg-zinc-900"
@@ -178,7 +178,7 @@ export default function ProgressiveItemUpgrade({
               )}
             </div>
             <div className="flex flex-col justify-center">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
                 {isUnlocked ? "Unlocked" : "Locked"}
               </p>
               <h2 className="mt-2 text-2xl font-black">Level {selectedLevel}</h2>
@@ -228,7 +228,7 @@ export default function ProgressiveItemUpgrade({
                   goldenEggs < (cost ?? Infinity)
                 }
                 onClick={() => void unlockSelectedLevel()}
-                className="mt-5 min-h-11 rounded-full bg-violet-600 px-5 text-sm font-bold hover:bg-violet-500 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+                className="mt-5 min-h-11 rounded-full bg-sky-600 px-5 text-sm font-bold hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
               >
                 {pending
                   ? "Unlocking…"

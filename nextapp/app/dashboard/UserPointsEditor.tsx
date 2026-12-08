@@ -46,7 +46,7 @@ export default function UserPointsEditor({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky-300">
               Edit points
             </p>
             <h2 id="edit-points-title" className="mt-1 text-xl font-bold">
@@ -101,7 +101,7 @@ export default function UserPointsEditor({
           <button
             type="submit"
             disabled={busy}
-            className="app-fixed-button bg-violet-600 text-white hover:bg-violet-500 disabled:opacity-50"
+            className="app-fixed-button bg-sky-600 text-white hover:bg-sky-500 disabled:opacity-50"
           >
             {busy ? "Saving…" : "Update points"}
           </button>

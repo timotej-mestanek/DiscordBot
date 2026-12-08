@@ -202,7 +202,7 @@ export default function ShopProductCard({
             ? "text-amber-300"
             : product.productType === "black_market_crate"
               ? "text-orange-200"
-              : "text-violet-300"
+              : "text-sky-300"
         }`}
         style={{
           background:
@@ -304,7 +304,7 @@ export default function ShopProductCard({
                 ? "text-amber-300"
                 : product.productType === "black_market_crate"
                   ? "text-orange-200"
-                  : "text-violet-300"
+                  : "text-sky-300"
             }`}
           >
             {productKind}

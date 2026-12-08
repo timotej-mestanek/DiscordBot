@@ -197,7 +197,7 @@ export default function StreamDeckPanel() {
       <div className="mx-auto max-w-xl">
         <header className="mb-6 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-300">
               N4JT · stream controls
             </p>
             <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
@@ -306,7 +306,7 @@ export default function StreamDeckPanel() {
           game wheels in the{" "}
           <a
             href="/dashboard?tab=admin"
-            className="font-semibold text-violet-300 underline underline-offset-2"
+            className="font-semibold text-sky-300 underline underline-offset-2"
           >
             admin panel
           </a>

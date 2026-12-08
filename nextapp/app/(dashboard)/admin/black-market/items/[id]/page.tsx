@@ -25,7 +25,7 @@ export default async function BlackMarketItemLevelsPage({
     <section>
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Link href="/admin/black-market/items" className="text-sm text-violet-300 hover:text-violet-200">
+          <Link href="/admin/black-market/items" className="text-sm text-sky-300 hover:text-sky-200">
             ← All items
           </Link>
           <h1 className="mt-3 text-3xl font-bold">{item.name} levels</h1>

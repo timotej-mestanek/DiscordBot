@@ -126,7 +126,7 @@ export default function DashboardPoints({
                     className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2"
                   />
                 </label>
-                <button className="mt-2 rounded-md bg-violet-600 px-3 py-1.5 text-sm font-semibold hover:bg-violet-500">
+                <button className="mt-2 rounded-md bg-sky-600 px-3 py-1.5 text-sm font-semibold hover:bg-sky-500">
                   Convert points
                 </button>
               </form>

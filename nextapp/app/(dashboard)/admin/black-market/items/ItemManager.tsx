@@ -225,7 +225,7 @@ export default function ItemManager({
         title={item ? `Edit ${item.name}` : undefined}
         className={item
           ? "flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:border-zinc-500 hover:text-white"
-          : "rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500"}
+          : "rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold hover:bg-sky-500"}
       >
         {item ? (
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-4 w-4">
@@ -521,7 +521,7 @@ export default function ItemManager({
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">
                 Cancel
               </button>
-              <button type="submit" disabled={busy} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50">
+              <button type="submit" disabled={busy} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50">
                 {busy ? "Saving…" : "Save item"}
               </button>
             </div>

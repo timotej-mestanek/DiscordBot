@@ -169,7 +169,7 @@ export default function CrateOpeningModal({
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4 bg-gradient-to-b from-black/70 to-transparent p-5 sm:p-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-300">
               Black Market
             </p>
             <h1 className="mt-2 text-xl font-black sm:text-2xl">{crate.name}</h1>
@@ -180,7 +180,7 @@ export default function CrateOpeningModal({
             role="status"
             className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-zinc-950 text-zinc-200"
           >
-            <span className="h-10 w-10 animate-spin rounded-full border-2 border-violet-300 border-t-transparent" />
+            <span className="h-10 w-10 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" />
             <p className="text-sm">
               {!result
                 ? pending
@@ -194,7 +194,7 @@ export default function CrateOpeningModal({
           <button
             type="button"
             onClick={skipAnimation}
-            className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/30 bg-black/70 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+            className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/30 bg-black/70 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
           >
             Skip animation
           </button>

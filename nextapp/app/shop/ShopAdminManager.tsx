@@ -125,7 +125,7 @@ export default function ShopAdminManager({
       productId: selected?.id,
       name: String(form.get("name") ?? ""),
       description: String(form.get("description") ?? ""),
-      cardColor: String(form.get("cardColor") ?? "#7c3aed"),
+      cardColor: String(form.get("cardColor") ?? "#0284c7"),
       discordPrice: discordPrice ? Number(discordPrice) : null,
       twitchPrice: twitchPrice ? Number(twitchPrice) : null,
       active: form.get("active") === "true",
@@ -444,7 +444,7 @@ export default function ShopAdminManager({
                 onClick={() => setProductFilter(filter)}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   productFilter === filter
-                    ? "bg-violet-400/15 text-violet-100"
+                    ? "bg-sky-400/15 text-sky-100"
                     : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
                 }`}
               >
@@ -464,7 +464,7 @@ export default function ShopAdminManager({
               setError("");
               setEditorOpen(true);
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-violet-300/20 bg-violet-500/15 text-violet-100 transition hover:border-violet-300/40 hover:bg-violet-500/25"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-sky-300/20 bg-sky-500/15 text-sky-100 transition hover:border-sky-300/40 hover:bg-sky-500/25"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
@@ -497,7 +497,7 @@ export default function ShopAdminManager({
                   <tr
                     key={product.id}
                     className={`transition-colors hover:bg-white/[0.025] ${
-                      selected?.id === product.id ? "bg-violet-500/[0.06]" : ""
+                      selected?.id === product.id ? "bg-sky-500/[0.06]" : ""
                     }`}
                   >
                     <td className="px-3 py-3">
@@ -535,7 +535,7 @@ export default function ShopAdminManager({
                             setError("");
                             setEditorOpen(true);
                           }}
-                          className="rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-violet-600"
+                          className="rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-sky-600"
                         >
                           Edit
                         </button>
@@ -666,7 +666,7 @@ export default function ShopAdminManager({
             <input
               name="cardColor"
               type="color"
-              defaultValue={selected?.card_color ?? "#7c3aed"}
+              defaultValue={selected?.card_color ?? "#0284c7"}
               aria-label="Shop card accent color"
               className="h-8 w-12 cursor-pointer rounded border-0 bg-transparent p-0"
             />
@@ -862,7 +862,7 @@ export default function ShopAdminManager({
                   </button>
                   <button
                     disabled={busy}
-                    className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+                    className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
                   >
                     {busy ? "Saving…" : selected ? "Save product" : "Create product"}
                   </button>

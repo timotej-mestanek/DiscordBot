@@ -33,15 +33,15 @@ export default function StreamVotingOverlay() {
     <main className="voting-overlay-canvas fixed inset-0 flex items-center justify-end overflow-hidden p-6 sm:p-10">
       <section
         key={voting.eventId}
-        className="voting-panel w-[min(34rem,calc(100vw-3rem))] rounded-[1.75rem] border border-fuchsia-200/25 bg-[#100b1b]/90 p-6 text-white shadow-[0_24px_100px_rgba(168,85,247,0.2)] backdrop-blur-2xl sm:p-8"
+        className="voting-panel w-[min(34rem,calc(100vw-3rem))] rounded-[1.75rem] border border-sky-200/25 bg-[#08131f]/90 p-6 text-white shadow-[0_24px_100px_rgba(56,189,248,0.2)] backdrop-blur-2xl sm:p-8"
         aria-live="polite"
       >
         <div className="flex items-center gap-3">
           <span className="voting-live-indicator relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-70" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-fuchsia-300" />
+            <span className="absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-70" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-sky-300" />
           </span>
-          <p className="text-[10px] font-black uppercase tracking-[0.35em] text-fuchsia-200">
+          <p className="text-[10px] font-black uppercase tracking-[0.35em] text-sky-200">
             Live vote · {totalVotes.toLocaleString()}
           </p>
         </div>
@@ -57,7 +57,7 @@ export default function StreamVotingOverlay() {
               <article key={option.id} className="voting-option">
                 <div className="mb-2 flex items-end justify-between gap-3">
                   <p className="min-w-0 truncate text-sm font-bold sm:text-base">
-                    <span className="mr-2 font-mono text-xs text-fuchsia-300/70">
+                    <span className="mr-2 font-mono text-xs text-sky-300/70">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {option.label}

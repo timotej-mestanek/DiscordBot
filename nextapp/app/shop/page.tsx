@@ -117,7 +117,7 @@ export default async function ShopPage({
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8">
         {isPublicPreview && (
-          <p className="mt-3 rounded-md border border-violet-900/60 bg-violet-950/20 p-2 text-xs text-violet-200">
+          <p className="mt-3 rounded-md border border-sky-900/60 bg-sky-950/20 p-2 text-xs text-sky-200">
             Public preview · inactive products and admin tools are hidden.
           </p>
         )}

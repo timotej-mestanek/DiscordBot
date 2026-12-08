@@ -25,20 +25,20 @@ export default async function CommandsPage() {
           <Link
             href="/api/ttv-commands"
             target="_blank"
-            className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 transition hover:border-violet-500 hover:text-white"
+            className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 transition hover:border-sky-500 hover:text-white"
           >
             JSON API
           </Link>
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-16">
-        <section className="relative mb-8 overflow-hidden rounded-3xl border border-violet-800/40 bg-gradient-to-br from-violet-950/80 via-zinc-900 to-cyan-950/50 p-7 sm:p-10">
-          <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl" />
-          <p className="relative text-xs font-bold uppercase tracking-[0.28em] text-violet-300">
+        <section className="relative mb-8 overflow-hidden rounded-3xl border border-sky-800/40 bg-gradient-to-br from-sky-950/80 via-zinc-900 to-cyan-950/50 p-7 sm:p-10">
+          <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
+          <p className="relative text-xs font-bold uppercase tracking-[0.28em] text-sky-300">
             Twitch · chat guide
           </p>
           <h1 className="relative mt-3 text-4xl font-black tracking-tight sm:text-5xl">
-            Chat commands<span className="text-violet-400">.</span>
+            Chat commands<span className="text-sky-400">.</span>
           </h1>
           <p className="relative mt-4 max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
             Find a command, learn how to use it, and see who can run it.

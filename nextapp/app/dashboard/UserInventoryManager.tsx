@@ -65,7 +65,7 @@ export default function UserInventoryManager({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky-300">
               Inventory
             </p>
             <h2 id="user-inventory-title" className="mt-1 text-2xl font-bold">

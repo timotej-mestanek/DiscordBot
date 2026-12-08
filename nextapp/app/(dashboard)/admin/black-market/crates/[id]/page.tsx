@@ -48,7 +48,7 @@ export default async function BlackMarketCrateItemsPage({
   return (
     <section>
       <div className="mb-7">
-        <Link href="/admin/black-market/crates" className="text-sm text-violet-300 hover:text-violet-200">
+        <Link href="/admin/black-market/crates" className="text-sm text-sky-300 hover:text-sky-200">
           ← All crates
         </Link>
         <h1 className="mt-3 text-3xl font-bold">{crate.name} items</h1>

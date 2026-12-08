@@ -103,7 +103,7 @@ export default function SimpleOpenCrateModal({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-300">
               Black Market
             </p>
             <h2 id="open-crate-title" className="mt-2 text-2xl font-black">
@@ -122,12 +122,12 @@ export default function SimpleOpenCrateModal({
 
         {isPending ? (
           <div className="relative flex flex-col items-center justify-center gap-3 py-12" role="status">
-            <span className="crate-opening-glow absolute h-24 w-24 rounded-full bg-violet-500/20 blur-2xl" aria-hidden="true" />
+            <span className="crate-opening-glow absolute h-24 w-24 rounded-full bg-sky-500/20 blur-2xl" aria-hidden="true" />
             <svg
               viewBox="0 0 48 48"
               fill="none"
               aria-hidden="true"
-              className="crate-opening-art relative h-16 w-16 text-violet-200"
+              className="crate-opening-art relative h-16 w-16 text-sky-200"
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
@@ -170,7 +170,7 @@ export default function SimpleOpenCrateModal({
               type="button"
               disabled={crate.quantity < 1}
               onClick={() => void handleOpen()}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Open crate
             </button>

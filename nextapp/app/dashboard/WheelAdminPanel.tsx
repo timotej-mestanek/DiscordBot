@@ -25,7 +25,7 @@ function createSlice(): WheelSlice {
     id: crypto.randomUUID().replaceAll("-", ""),
     label: "New prize",
     probability: 1,
-    color: "#7c3aed",
+    color: "#0284c7",
     vipTrigger: false,
   };
 }
@@ -426,7 +426,7 @@ export default function WheelAdminPanel() {
             href="/overlays/wheel-history"
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg border border-violet-800 px-3 py-2 text-sm font-semibold text-violet-200 hover:bg-violet-950/50"
+            className="rounded-lg border border-sky-800 px-3 py-2 text-sm font-semibold text-sky-200 hover:bg-sky-950/50"
           >
             Spin history preview
           </a>
@@ -487,7 +487,7 @@ export default function WheelAdminPanel() {
               <button
                 type="button"
                 onClick={() => addGameProfile(data.liveGame!.id, data.liveGame!.name)}
-                className="mt-3 w-full rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold hover:bg-violet-600"
+                className="mt-3 w-full rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold hover:bg-sky-600"
               >
                 Add current game
               </button>
@@ -832,7 +832,7 @@ export default function WheelAdminPanel() {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+          className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save all wheels"}
         </button>

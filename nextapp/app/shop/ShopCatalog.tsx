@@ -117,7 +117,7 @@ export default function ShopCatalog({
                 name: "Twitch",
                 balance: currentBalances?.twitch ?? null,
                 connected: linked?.twitch ?? false,
-                color: "violet",
+                color: "sky",
               },
             ] as const).map((option) => {
               const active = currency === option.id;
@@ -131,7 +131,7 @@ export default function ShopCatalog({
                     active
                       ? option.color === "blue"
                         ? "bg-blue-500/20 text-blue-100"
-                        : "bg-violet-500/20 text-violet-100"
+                        : "bg-sky-500/20 text-sky-100"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >

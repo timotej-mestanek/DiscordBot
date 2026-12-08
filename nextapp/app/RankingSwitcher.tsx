@@ -84,11 +84,11 @@ export default function RankingSwitcher({
     <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-violet-300">Community</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-sky-300">Community</p>
           <h2 className="mt-2 text-2xl font-bold">Points leaderboard</h2>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <a href="/leaderboards" className="text-sm font-semibold text-violet-300 hover:text-violet-200">
+          <a href="/leaderboards" className="text-sm font-semibold text-sky-300 hover:text-sky-200">
             All leaderboards →
           </a>
           <a href="/dashboard?view=user&tab=account" className="text-sm font-semibold text-zinc-400 hover:text-zinc-200">
@@ -105,7 +105,7 @@ export default function RankingSwitcher({
             onClick={() => setActiveMode(mode.id)}
             className={`rounded-lg px-3 py-2 text-sm ${
               activeMode === mode.id
-                ? "bg-violet-600 font-semibold text-white"
+                ? "bg-sky-600 font-semibold text-white"
                 : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
             }`}
           >

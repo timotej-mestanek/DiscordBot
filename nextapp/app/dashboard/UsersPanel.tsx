@@ -27,8 +27,8 @@ function PlatformBadge({
       className={`inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1.5 text-xs font-bold ${
         connected
           ? provider === "discord"
-            ? "bg-indigo-500/20 text-indigo-300"
-            : "bg-purple-500/20 text-purple-300"
+            ? "bg-sky-500/20 text-sky-300"
+            : "bg-sky-500/20 text-sky-300"
           : "bg-zinc-800 text-zinc-600"
       }`}
     >
@@ -152,7 +152,7 @@ export default function UsersPanel() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search users by name…"
-          className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-violet-500"
+          className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-sky-500"
         />
       </label>
 
@@ -218,7 +218,7 @@ export default function UsersPanel() {
                         setActionError("");
                         setInventoryUser(user);
                       }}
-                      className="rounded-lg border border-violet-700/70 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-950/60"
+                      className="rounded-lg border border-sky-700/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-950/60"
                     >
                       Manage
                     </button>
@@ -291,7 +291,7 @@ function PointBalance({
       <button
         type="button"
         onClick={onEdit}
-        className="rounded border border-zinc-700 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-zinc-800"
+        className="rounded border border-zinc-700 px-2 py-1 text-[10px] font-semibold text-sky-200 hover:bg-zinc-800"
       >
         Edit points
       </button>

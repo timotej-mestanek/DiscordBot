@@ -127,7 +127,7 @@ export default async function BlackMarketPage({
                 id: item.id,
                 name: item.name,
                 description: "",
-                cardColor: "#7c3aed",
+                cardColor: "#0284c7",
                 imageUrl: item.image_url ?? item.levels[0]?.image_url ?? null,
                 discordPrice: item.shop_discord_price,
                 twitchPrice: item.shop_twitch_price,

@@ -54,14 +54,14 @@ export default function CommandsCatalog({
 
   return (
     <>
-      <section className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4 shadow-2xl shadow-violet-950/20 sm:p-6">
+      <section className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4 shadow-2xl shadow-sky-950/20 sm:p-6">
         <label htmlFor="command-search" className="sr-only">
           Search commands
         </label>
         <div className="relative">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-violet-300"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-sky-300"
           >
             ⌕
           </span>
@@ -71,7 +71,7 @@ export default function CommandsCatalog({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search commands or descriptions…"
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+            className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
           />
         </div>
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
@@ -81,7 +81,7 @@ export default function CommandsCatalog({
             aria-pressed={activeGroup === "all"}
             className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
               activeGroup === "all"
-                ? "bg-violet-600 text-white"
+                ? "bg-sky-600 text-white"
                 : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
             }`}
           >
@@ -95,7 +95,7 @@ export default function CommandsCatalog({
               aria-pressed={activeGroup === group.id}
               className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                 activeGroup === group.id
-                  ? "bg-violet-600 text-white"
+                  ? "bg-sky-600 text-white"
                   : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
               }`}
             >
@@ -144,10 +144,10 @@ export default function CommandsCatalog({
                 {group.commands.map((command) => (
                   <article
                     key={command.id}
-                    className="group rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition hover:border-violet-700/70 hover:bg-zinc-900"
+                    className="group rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition hover:border-sky-700/70 hover:bg-zinc-900"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <h3 className="font-mono text-lg font-bold text-violet-200">
+                      <h3 className="font-mono text-lg font-bold text-sky-200">
                         {command.name}
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
@@ -158,7 +158,7 @@ export default function CommandsCatalog({
                               role === "mods"
                                 ? "bg-amber-400/10 text-amber-200"
                                 : role === "vip"
-                                  ? "bg-fuchsia-400/10 text-fuchsia-200"
+                                  ? "bg-sky-400/10 text-sky-200"
                                   : "bg-emerald-400/10 text-emerald-200"
                             }`}
                           >

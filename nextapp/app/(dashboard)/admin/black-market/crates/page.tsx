@@ -107,7 +107,7 @@ function CrateActions({ crate }: { crate: AdminCrate }) {
         href={`/admin/black-market/crates/${encodeURIComponent(crate.id)}`}
         aria-label={`Manage items in ${crate.name}`}
         title={`Manage items in ${crate.name}`}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:border-violet-600 hover:text-violet-200"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 text-zinc-200 hover:border-sky-600 hover:text-sky-200"
       >
         <CrateIcon />
       </Link>

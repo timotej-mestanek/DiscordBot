@@ -39,7 +39,7 @@ export default function InventoryCard({
       <div className="flex flex-1 flex-col p-2.5">
         <div className="flex items-start justify-between gap-2">
           <h4 className="text-sm font-bold leading-tight">{item.name}</h4>
-          <span className="shrink-0 rounded-full bg-violet-950/70 px-1.5 py-0.5 text-[9px] font-bold text-violet-200">
+          <span className="shrink-0 rounded-full bg-sky-950/70 px-1.5 py-0.5 text-[9px] font-bold text-sky-200">
             {item.itemType === "progressive"
               ? `Lv ${item.currentLevel} / ${item.maxLevel}`
               : "Normal"}
@@ -81,7 +81,7 @@ export default function InventoryCard({
             ) : (
               <Link
                 href={`/dashboard/inventory/${encodeURIComponent(item.id)}`}
-                className="rounded-full bg-violet-600 px-2 py-1.5 text-center text-[11px] font-semibold hover:bg-violet-500"
+                className="rounded-full bg-sky-600 px-2 py-1.5 text-center text-[11px] font-semibold hover:bg-sky-500"
               >
                 Level up
               </Link>

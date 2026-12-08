@@ -114,7 +114,7 @@ export default function ItemLevelManager({
         }}
         className={editLevel
           ? "rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500"
-          : "rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"}
+          : "rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"}
       >
         {editLevel ? "Edit" : "Add level"}
       </button>
@@ -183,7 +183,7 @@ export default function ItemLevelManager({
                 </button>
               )}
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">Cancel</button>
-              <button type="submit" disabled={busy || (!editLevel && existing.size >= maxLevel)} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50">
+              <button type="submit" disabled={busy || (!editLevel && existing.size >= maxLevel)} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50">
                 {busy ? "Saving…" : "Save level"}
               </button>
             </div>

@@ -331,9 +331,9 @@ export function CustomLedLayout({
           y={selectionBox.y}
           width={selectionBox.width}
           height={selectionBox.height}
-          fill="#7c3aed"
+          fill="#0284c7"
           fillOpacity="0.14"
-          stroke="#a78bfa"
+          stroke="#7dd3fc"
           strokeDasharray="5 4"
           pointerEvents="none"
         />

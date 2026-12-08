@@ -32,10 +32,10 @@ const MAX_FRAME_COUNT = FPS * MAX_DURATION_SECONDS;
 const MAX_KEYFRAMES = MAX_FRAME_COUNT;
 const LED_DRAFT_STORAGE_KEY = "n4jt-led-effect-draft";
 const initialFrames: Keyframe[] = [
-  { id: 1, time: 0, color: "#8b5cf6", opacity: 1, animation: "linear", ledIds: null },
+  { id: 1, time: 0, color: "#38bdf8", opacity: 1, animation: "linear", ledIds: null },
   { id: 2, time: 30, color: "#22d3ee", opacity: 1, animation: "pulse", ledIds: null },
   { id: 3, time: 72, color: "#f472b6", opacity: 1, animation: "ease-in-out", ledIds: null },
-  { id: 4, time: 119, color: "#8b5cf6", opacity: 1, animation: "steady", ledIds: null },
+  { id: 4, time: 119, color: "#38bdf8", opacity: 1, animation: "steady", ledIds: null },
 ];
 const TIMELINE_LABEL_WIDTH = 96;
 const ledStrips = [
@@ -434,7 +434,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
     const frame = {
       id,
       time: playhead,
-      color: selectedFrame?.color ?? "#8b5cf6",
+      color: selectedFrame?.color ?? "#38bdf8",
       opacity: selectedFrame?.opacity ?? 1,
       animation: selectedFrame?.animation ?? "linear",
       ledIds: selectedLedIds.length ? selectedLedIds : null,
@@ -455,8 +455,8 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
       fade: {
         name: "Slow fade-in · 2 s",
         keyframes: [
-          { time: 0, color: "#8b5cf6", opacity: 0, animation: "ease-in-out", ledIds: null },
-          { time: exampleLastFrame, color: "#8b5cf6", opacity: 1, animation: "steady", ledIds: null },
+          { time: 0, color: "#38bdf8", opacity: 0, animation: "ease-in-out", ledIds: null },
+          { time: exampleLastFrame, color: "#38bdf8", opacity: 1, animation: "steady", ledIds: null },
         ],
       },
       pulse: {
@@ -472,7 +472,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
       "color-flow": {
         name: "Color transition · 2 s",
         keyframes: [
-          { time: 0, color: "#8b5cf6", opacity: 1, animation: "linear", ledIds: null },
+          { time: 0, color: "#38bdf8", opacity: 1, animation: "linear", ledIds: null },
           { time: 60, color: "#22d3ee", opacity: 1, animation: "linear", ledIds: null },
           { time: exampleLastFrame, color: "#f472b6", opacity: 1, animation: "steady", ledIds: null },
         ],
@@ -664,7 +664,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
     >
       <header className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-black bg-[#292929] px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded bg-violet-600 text-xs font-black text-white">LED</span>
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded bg-sky-600 text-xs font-black text-white">LED</span>
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold">{name || "New LED composition"}</h2>
             <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">Custom LED effect · 60 fps</p>
@@ -690,7 +690,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                 ? "Save draft in this browser only"
                 : "Show consent settings for local storage"
             }
-            className="rounded border border-violet-500 bg-violet-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-500"
+            className="rounded border border-sky-500 bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
           >
             SAVE
           </button>
@@ -750,7 +750,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                 <button
                   type="button"
                   onClick={() => setSelectedLedIds([])}
-                  className="cursor-pointer text-[10px] text-violet-300 hover:text-violet-200"
+                  className="cursor-pointer text-[10px] text-sky-300 hover:text-sky-200"
                 >
                   Clear selection
                 </button>
@@ -781,10 +781,10 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                       onClick={() => selectStrip(strip.start, strip.end)}
                       className={`flex items-center justify-between gap-1 rounded border px-2 py-1.5 text-left text-[10px] hover:text-white ${
                         isFullySelected
-                          ? "border-violet-400 bg-violet-950/70 text-violet-100"
+                          ? "border-sky-400 bg-sky-950/70 text-sky-100"
                           : isPartiallySelected
                             ? "border-cyan-700 bg-cyan-950/50 text-cyan-100"
-                            : "border-zinc-700 bg-[#1e1e1e] text-zinc-300 hover:border-violet-400"
+                            : "border-zinc-700 bg-[#1e1e1e] text-zinc-300 hover:border-sky-400"
                       }`}
                     >
                       <span>{strip.label}</span>
@@ -804,21 +804,21 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                 <button
                   type="button"
                   onClick={() => loadExample("fade")}
-                  className="rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-violet-400"
+                  className="rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-sky-400"
                 >
                   Fade in
                 </button>
                 <button
                   type="button"
                   onClick={() => loadExample("pulse")}
-                  className="rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-violet-400"
+                  className="rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-sky-400"
                 >
                   Pulse
                 </button>
                 <button
                   type="button"
                   onClick={() => loadExample("color-flow")}
-                  className="col-span-2 rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-violet-400"
+                  className="col-span-2 rounded border border-zinc-700 bg-[#1e1e1e] px-2 py-1.5 text-[10px] text-zinc-300 hover:border-sky-400"
                 >
                   Color transition
                 </button>
@@ -830,7 +830,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                 value={name}
                 maxLength={40}
                 onChange={(event) => setName(event.currentTarget.value)}
-                className="mt-1.5 w-full rounded border border-[#111] bg-[#191919] px-2.5 py-2 text-xs normal-case text-white outline-none focus:border-violet-500"
+                className="mt-1.5 w-full rounded border border-[#111] bg-[#191919] px-2.5 py-2 text-xs normal-case text-white outline-none focus:border-sky-500"
               />
             </label>
             {selectedFrame && (
@@ -910,7 +910,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                     onChange={(event) =>
                       updateFrame({ opacity: Number(event.currentTarget.value) })
                     }
-                    className="mt-2 block w-full accent-violet-400"
+                    className="mt-2 block w-full accent-sky-400"
                   />
                   <span className="mt-1 block text-right text-[10px] tabular-nums text-zinc-500">
                     {Math.round(selectedFrame.opacity * 100)} %
@@ -1029,7 +1029,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
             <div className="relative h-[calc(100%-28px)]">
               <div className="relative flex h-14 border-b border-black">
                 <div className="flex w-24 shrink-0 items-center gap-2 border-r border-black bg-[#292929] px-2 text-[10px] text-zinc-300">
-                  <span className="text-violet-300">◆</span> LED color
+                  <span className="text-sky-300">◆</span> LED color
                 </div>
                 <div
                   className="relative flex min-h-14 shrink-0 cursor-pointer touch-none bg-[#242424]"
@@ -1210,7 +1210,7 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
                   setShowConsentNotice(false);
                   requestCookieConsent();
                 }}
-                className="rounded bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+                className="rounded bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500"
               >
                 OK
               </button>
@@ -1232,12 +1232,12 @@ export default function LEDTimelineEditor({ initialUses }: { initialUses: number
             type="button"
             disabled={busy || !name.trim() || frames.length < 2}
             onClick={() => void applyEffect()}
-            className="shrink-0 rounded bg-violet-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-violet-500 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400"
+            className="shrink-0 rounded bg-sky-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400"
           >
             {busy ? "Saving…" : "Apply"}
           </button>
         ) : (
-          <a href="/shop" className="shrink-0 rounded bg-violet-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-violet-500">
+          <a href="/shop" className="shrink-0 rounded bg-sky-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-sky-500">
             Buy more
           </a>
         )}

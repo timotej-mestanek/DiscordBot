@@ -144,7 +144,7 @@ export default function CrateItemsManager({
           <button
             type="submit"
             disabled={Boolean(busy) || items.length === 0}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
           >
             {busy === "save-all" ? "Saving…" : "Save changes"}
           </button>
@@ -286,7 +286,7 @@ export default function CrateItemsManager({
           <button
             type="submit"
             disabled={availableItems.length === 0 || Boolean(busy)}
-            className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+            className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
           >
             Add item
           </button>

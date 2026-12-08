@@ -7,6 +7,7 @@ type AppHeaderProps = {
   shopTab?: "default" | "blackmarket";
   adminView?: boolean;
   adminTab?: string;
+  overlay?: boolean;
 };
 
 const adminLinks = [
@@ -51,11 +52,12 @@ export default function AppHeader({
   shopTab,
   adminView = false,
   adminTab,
+  overlay = false,
 }: AppHeaderProps) {
   const isAdmin = account?.role === "admin";
 
   return (
-    <header className="app-header">
+    <header className={`app-header${overlay ? " is-overlay" : ""}`}>
       <div className="app-header-row">
         <nav
           className={`app-main-nav${adminView && isAdmin ? " is-admin" : ""}`}

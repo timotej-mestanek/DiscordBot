@@ -66,7 +66,7 @@ export default function ShopProductArtwork({
       fill="none"
       aria-label="Shop item"
       role="img"
-      className="h-32 w-32 text-violet-300 sm:h-40 sm:w-40"
+      className="h-32 w-32 text-sky-300 sm:h-40 sm:w-40"
     >
       <path
         d="M32 58h96v77H32zM23 39h114v20H23zM80 39v96"

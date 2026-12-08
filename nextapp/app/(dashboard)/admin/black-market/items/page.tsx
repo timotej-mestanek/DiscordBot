@@ -90,7 +90,7 @@ export default async function BlackMarketItemsPage() {
                   <div className="flex justify-end gap-2">
                     {item.item_type === "progressive" && <Link
                       href={`/admin/black-market/items/${encodeURIComponent(item.id)}`}
-                      className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-violet-600"
+                      className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-200 hover:border-sky-600"
                     >
                       Manage Levels ({item._count.levels})
                     </Link>}

@@ -45,22 +45,36 @@ export function StreamStatusProvider({
 
 export function StreamLiveBadge() {
   const isLive = useContext(StreamStatusContext);
-  if (isLive === true) {
-    return (
-      <p className="inline-flex items-center gap-3 rounded-full border border-emerald-500/30 bg-emerald-950/60 px-5 py-2 text-xl font-black uppercase tracking-wider text-emerald-300 shadow-[0_0_40px_rgba(16,185,129,0.15)] sm:text-3xl">
-        <span className="h-3 w-3 animate-pulse rounded-full bg-emerald-400" />
-        LIVE NOW
-      </p>
-    );
-  }
-  if (isLive === null) {
-    return (
-      <p className="inline-flex rounded-full border border-zinc-700 bg-zinc-900/70 px-4 py-2 text-sm font-medium text-zinc-300">
-        Unable to verify stream status
-      </p>
-    );
-  }
-  return null;
+  const statusLabel =
+    isLive === true
+      ? "Live now"
+      : isLive === false
+        ? "Offline"
+        : "Status unavailable";
+  const statusColor =
+    isLive === true
+      ? "border-emerald-500/30 bg-emerald-950/50 text-emerald-300"
+      : isLive === false
+        ? "border-zinc-700 bg-zinc-950/50 text-zinc-300"
+        : "border-amber-500/30 bg-amber-950/30 text-amber-200";
+
+  return (
+    <p
+      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${statusColor}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-1.5 rounded-full ${
+          isLive === true
+            ? "animate-pulse bg-emerald-400"
+            : isLive === false
+              ? "bg-zinc-500"
+              : "bg-amber-300"
+        }`}
+      />
+      {statusLabel}
+    </p>
+  );
 }
 
 export function StreamSpotifyCard({

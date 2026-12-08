@@ -265,7 +265,7 @@ export default function CrateManager({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500"
+          className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold hover:bg-sky-500"
         >
           Create Crate
         </button>
@@ -511,7 +511,7 @@ function CrateForm({
           <button type="button" onClick={onClose} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">
             Cancel
           </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50">
+          <button type="submit" disabled={busy} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50">
             {busy ? "Saving…" : "Save crate"}
           </button>
         </div>

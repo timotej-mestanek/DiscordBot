@@ -66,7 +66,7 @@ export default function OverlayView({ widget, player, refreshSeconds }: Props) {
   }, [player, refreshSeconds, widget]);
 
   const cardClass =
-    "overlay-card-enter w-[min(34rem,calc(100vw-2rem))] rounded-2xl border border-violet-300/30 bg-zinc-950/90 p-5 text-white shadow-[0_18px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl";
+    "overlay-card-enter w-[min(34rem,calc(100vw-2rem))] rounded-2xl border border-sky-300/30 bg-zinc-950/90 p-5 text-white shadow-[0_18px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl";
   const cs2Player = cs2?.player;
 
   return (
@@ -74,7 +74,7 @@ export default function OverlayView({ widget, player, refreshSeconds }: Props) {
       <section className={cardClass} aria-live="polite" key={widget}>
         {widget === "cs2" ? (
           <>
-            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-violet-300">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-sky-300">
               Counter-Strike 2 · Live
             </p>
             <div className="mt-2 flex items-end justify-between gap-4">

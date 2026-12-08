@@ -65,7 +65,7 @@ export default async function LeaderboardsPage() {
       <AppHeader account={account} />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-violet-300">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-300">
           Community
         </p>
         <h1 className="mt-3 text-4xl font-black sm:text-5xl">All leaderboards</h1>

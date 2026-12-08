@@ -253,10 +253,10 @@ export default function InterestingFactsPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-violet-800/50 bg-gradient-to-br from-violet-950/60 via-zinc-900 to-cyan-950/30 p-6 shadow-xl shadow-violet-950/20 sm:p-8">
+      <section className="overflow-hidden rounded-2xl border border-sky-800/50 bg-gradient-to-br from-sky-950/60 via-zinc-900 to-cyan-950/30 p-6 shadow-xl shadow-sky-950/20 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-violet-300">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-sky-300">
               Daily content · public API
             </p>
             <h2 className="mt-2 text-2xl font-bold">Fun fact of the day</h2>
@@ -285,7 +285,7 @@ export default function InterestingFactsPanel() {
               type="button"
               onClick={addFact}
               disabled={mutationsBusy || facts.length >= 200}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               + Add
             </button>
@@ -330,7 +330,7 @@ export default function InterestingFactsPanel() {
                     aria-pressed={editor.id === fact.id}
                     className={`block w-full rounded-lg border px-3 py-2.5 text-left transition ${
                       editor.id === fact.id
-                        ? "border-violet-500/70 bg-violet-500/15 text-white"
+                        ? "border-sky-500/70 bg-sky-500/15 text-white"
                         : "border-transparent text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900"
                     }`}
                   >
@@ -373,7 +373,7 @@ export default function InterestingFactsPanel() {
                   type="button"
                   onClick={() => void saveFact()}
                   disabled={mutationsBusy || loading}
-                  className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? "Saving…" : editor.id ? "Save changes" : "Add fact"}
                 </button>
@@ -443,7 +443,7 @@ export default function InterestingFactsPanel() {
           }}
           spellCheck={false}
           aria-label="JSON fun facts list"
-          className="mt-4 min-h-80 w-full resize-y rounded-xl border border-zinc-700 bg-[#09090f] p-4 font-mono text-sm leading-6 text-violet-100 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+          className="mt-4 min-h-80 w-full resize-y rounded-xl border border-zinc-700 bg-[#09090f] p-4 font-mono text-sm leading-6 text-sky-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
         />
         <button
           type="button"
@@ -454,9 +454,9 @@ export default function InterestingFactsPanel() {
           {saving ? "Importing…" : "Validate JSON and replace all facts"}
         </button>
         <p className="mt-4 text-xs leading-5 text-zinc-500">
-          Each item needs <code className="text-violet-300">title</code> and{" "}
-          <code className="text-violet-300">body</code>. You can also add an
-          optional <code className="text-violet-300">category</code>.
+          Each item needs <code className="text-sky-300">title</code> and{" "}
+          <code className="text-sky-300">body</code>. You can also add an
+          optional <code className="text-sky-300">category</code>.
         </p>
       </details>
 

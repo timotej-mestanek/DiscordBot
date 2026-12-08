@@ -306,7 +306,7 @@ export default function AdminPanel({ view }: { view: "settings" | "logs" }) {
               className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2"
             />
           </label>
-          <button className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 sm:col-span-2">
+          <button className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 sm:col-span-2">
             Add to schedule
           </button>
         </form>
@@ -378,7 +378,7 @@ export default function AdminPanel({ view }: { view: "settings" | "logs" }) {
           <div className="flex items-center gap-3 sm:col-span-2">
             <button
               disabled={savingPubgRoster}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
             >
               {savingPubgRoster ? "Saving…" : "Save PUBG roster"}
             </button>
@@ -451,7 +451,7 @@ export default function AdminPanel({ view }: { view: "settings" | "logs" }) {
             Reason (shown in the log)
             <input name="reason" required maxLength={500} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2" />
           </label>
-          <button className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 sm:col-span-2">
+          <button className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 sm:col-span-2">
             Apply adjustment
           </button>
         </form>

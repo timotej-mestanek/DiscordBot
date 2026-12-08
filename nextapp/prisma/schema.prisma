@@ -296,7 +296,7 @@ model ShopProduct {
   add_to_inventory       Boolean           @default(false)
   activation_input_label String?
   streamerbot_action     String            @default("shop.redeemed")
-  card_color             String            @default("#7c3aed")
+  card_color             String            @default("#0284c7")
   image_url              String?
   image_key              String?
   image_hash             String?

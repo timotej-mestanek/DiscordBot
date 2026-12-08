@@ -42,7 +42,7 @@ export default async function BlackMarketAdminPage() {
         {cards.map((card) => {
           const content = (
             <>
-              <p className="text-sm font-semibold text-violet-200">{card.title}</p>
+              <p className="text-sm font-semibold text-sky-200">{card.title}</p>
               <p className="mt-3 text-3xl font-bold">{card.count ?? "—"}</p>
               <p className="mt-2 text-sm text-zinc-400">{card.description}</p>
             </>
@@ -51,7 +51,7 @@ export default async function BlackMarketAdminPage() {
             <Link
               key={card.title}
               href={card.href}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition-colors hover:border-violet-700"
+              className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 transition-colors hover:border-sky-700"
             >
               {content}
             </Link>

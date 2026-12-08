@@ -117,7 +117,7 @@ export default function InventoryPanel({
             }}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
               category === item.id
-                ? "bg-violet-600 text-white"
+                ? "bg-sky-600 text-white"
                 : "bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
             }`}
           >
@@ -184,7 +184,7 @@ export default function InventoryPanel({
                     {item.product_id === "custom-led-effect" ? (
                       <Link
                         href="/dashboard?view=user&tab=led-editor"
-                        className="mt-2 inline-flex rounded-full bg-violet-600 px-3 py-1 text-xs font-semibold hover:bg-violet-500"
+                        className="mt-2 inline-flex rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold hover:bg-sky-500"
                       >
                         Apply custom LED profile
                       </Link>
@@ -199,7 +199,7 @@ export default function InventoryPanel({
                             void redeem(item.product_id);
                           }
                         }}
-                        className="mt-2 rounded-full bg-violet-600 px-3 py-1 text-xs font-semibold hover:bg-violet-500 disabled:opacity-50"
+                        className="mt-2 rounded-full bg-sky-600 px-3 py-1 text-xs font-semibold hover:bg-sky-500 disabled:opacity-50"
                       >
                         {busyProductId === item.product_id
                           ? "Activating…"
@@ -230,7 +230,7 @@ export default function InventoryPanel({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
                   Activate item
                 </p>
                 <h2 id="shop-item-input-title" className="mt-1 text-xl font-black">
@@ -260,7 +260,7 @@ export default function InventoryPanel({
             <button
               type="submit"
               disabled={busyProductId !== null}
-              className="w-full rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+              className="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
             >
               {busyProductId === inputItem.product_id ? "Activating…" : "Activate"}
             </button>
