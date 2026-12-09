@@ -14,6 +14,7 @@ import {
 } from "./discord/services/nickname";
 import { syncAuthPanel } from "./discord/services/authPanel";
 import { scheduleDailyFact } from "./modules/interestingFacts/dailyFact";
+import { startTwitchStreamAnnouncements } from "./discord/services/twitchStreamAnnouncements";
 
 client.once("clientReady", async () => {
   console.log(`🤖 Bot ready as ${client.user?.tag}`);
@@ -21,6 +22,11 @@ client.once("clientReady", async () => {
     await syncAuthPanel();
   } catch (error) {
     console.error("Nepodařilo se připravit Discord autorizační panel:", error);
+  }
+  try {
+    await startTwitchStreamAnnouncements();
+  } catch (error) {
+    console.error("Nepodařilo se spustit Twitch stream oznámení:", error);
   }
   scheduleDailyFact();
   if (leaderboardChannelId) {

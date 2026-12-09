@@ -11,6 +11,11 @@ export const gameChannelIds = {
 export const leaderboardChannelId = optionalEnv("DISCORD_LEADERBOARD_CHANNEL_ID");
 export const authChannelId = optionalEnv("DISCORD_AUTH_CHANNEL_ID");
 export const funFactChannelId = optionalEnv("DISCORD_FUN_FACT_CHANNEL_ID");
+export const streamAnnouncementChannelId = optionalEnv(
+  "DISCORD_STREAM_ANNOUNCEMENT_CHANNEL_ID",
+);
+export const twitchBroadcasterLogin =
+  optionalEnv("TWITCH_BROADCASTER_LOGIN") ?? "n4jtik";
 export const webBaseUrl = optionalEnv("WEB_BASE_URL");
 
 export const nicknameIcons = {
