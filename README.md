@@ -42,10 +42,12 @@ channel settings in `bot/.env`. Start Postgres from the repository root with
 
 To announce Twitch streams in Discord, set
 `DISCORD_STREAM_ANNOUNCEMENT_CHANNEL_ID` to the Discord channel ID in `bot/.env`.
-Also set `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` from your Twitch
-Developer application, and `TWITCH_BROADCASTER_LOGIN` to the channel login.
-The bot checks Twitch at startup and every 60 seconds, and posts an announcement
-when it detects a live stream.
+The bot reads `APP_INTERNAL_URL` (use `http://app:3000` with Docker Compose) and
+the same `STREAMERBOT_INGEST_TOKEN` configured in `nextapp/.env`. Next.js checks
+the broadcaster configured by `TWITCH_BROADCASTER_LOGIN` in `nextapp/.env` using
+its existing Twitch API credentials; no Twitch credentials need to be copied to
+the bot. The bot checks through this authenticated app endpoint at startup and
+every 60 seconds, and posts an announcement when it detects a live stream.
 
 ## 🚀 Running the bot
 Running the bot via tsx

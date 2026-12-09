@@ -1,129 +1,62 @@
 import { EmbedBuilder, NewsChannel, TextChannel } from "discord.js";
 import {
   getRequiredEnv,
+  appInternalUrl,
   streamAnnouncementChannelId,
-  twitchBroadcasterLogin,
 } from "../../config";
 import { client } from "../client";
 
 const POLL_INTERVAL_MS = 60_000;
-const TWITCH_API_BASE = "https://api.twitch.tv/helix";
-
-type TwitchAppToken = {
-  value: string;
-  expiresAt: number;
-};
 
 type TwitchStream = {
-  id: string;
-  user_name: string;
-  user_login: string;
+  isLive: boolean;
   title: string;
-  game_name: string;
-  started_at: string;
+  startedAt: string | null;
+  gameName: string | null;
+  broadcasterLogin: string;
 };
 
-let appToken: TwitchAppToken | null = null;
 let lastAnnouncedStreamId: string | null = null;
 let pollInProgress = false;
 
-async function getAppToken(
-  clientId: string,
-  clientSecret: string,
-): Promise<string> {
-  if (appToken && appToken.expiresAt > Date.now() + 60_000) {
-    return appToken.value;
-  }
-
-  const response = await fetch("https://id.twitch.tv/oauth2/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      grant_type: "client_credentials",
-    }),
-  });
-  const body: unknown = await response.json();
-  if (
-    !response.ok ||
-    typeof body !== "object" ||
-    body === null ||
-    !("access_token" in body) ||
-    typeof body.access_token !== "string" ||
-    !("expires_in" in body) ||
-    typeof body.expires_in !== "number"
-  ) {
-    throw new Error(`Twitch app-token request failed (${response.status}).`);
-  }
-
-  appToken = {
-    value: body.access_token,
-    expiresAt: Date.now() + body.expires_in * 1000,
-  };
-  return appToken.value;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 async function getLiveStream(
-  clientId: string,
-  clientSecret: string,
-): Promise<TwitchStream | null> {
-  const token = await getAppToken(clientId, clientSecret);
-  const url = new URL(`${TWITCH_API_BASE}/streams`);
-  url.searchParams.set("user_login", twitchBroadcasterLogin);
-
+  appUrl: string,
+  token: string,
+): Promise<TwitchStream> {
+  const url = new URL("/api/integrations/streamerbot/twitch/live", appUrl);
   const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Client-Id": clientId,
-    },
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10_000),
+    cache: "no-store",
   });
-  if (response.status === 401) {
-    appToken = null;
-    throw new Error("Twitch rejected the app token while checking stream status.");
-  }
-  if (!response.ok) {
-    throw new Error(`Twitch stream-status request failed (${response.status}).`);
-  }
-
   const body: unknown = await response.json();
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    !("data" in body) ||
-    !Array.isArray(body.data)
-  ) {
-    throw new Error("Twitch returned an invalid stream-status response.");
+  if (!response.ok) {
+    const errorMessage =
+      isRecord(body) && typeof body.error === "string"
+        ? body.error
+        : `Next app returned HTTP ${response.status}.`;
+    throw new Error(errorMessage);
   }
-
-  const stream: unknown = body.data[0];
-  if (stream === undefined) return null;
   if (
-    typeof stream !== "object" ||
-    stream === null ||
-    !("id" in stream) ||
-    typeof stream.id !== "string" ||
-    !("user_name" in stream) ||
-    typeof stream.user_name !== "string" ||
-    !("user_login" in stream) ||
-    typeof stream.user_login !== "string" ||
-    !("title" in stream) ||
-    typeof stream.title !== "string" ||
-    !("game_name" in stream) ||
-    typeof stream.game_name !== "string" ||
-    !("started_at" in stream) ||
-    typeof stream.started_at !== "string" ||
-    !Number.isFinite(Date.parse(stream.started_at))
+    !isRecord(body) ||
+    typeof body.isLive !== "boolean" ||
+    (body.title !== null && typeof body.title !== "string") ||
+    (body.startedAt !== null && typeof body.startedAt !== "string") ||
+    (body.gameName !== null && typeof body.gameName !== "string") ||
+    typeof body.broadcasterLogin !== "string"
   ) {
-    throw new Error("Twitch returned an invalid live-stream record.");
+    throw new Error("Next app returned an invalid Twitch status response.");
   }
   return {
-    id: stream.id,
-    user_name: stream.user_name,
-    user_login: stream.user_login,
-    title: stream.title,
-    game_name: stream.game_name,
-    started_at: stream.started_at,
+    isLive: body.isLive,
+    title: body.title ?? "",
+    startedAt: body.startedAt,
+    gameName: body.gameName,
+    broadcasterLogin: body.broadcasterLogin,
   };
 }
 
@@ -138,38 +71,41 @@ async function announceStream(stream: TwitchStream): Promise<void> {
   }
 
   const description = [
-    stream.game_name ? `**Hra:** ${stream.game_name}` : null,
+    stream.gameName ? `**Hra:** ${stream.gameName}` : null,
     stream.title ? `**Názov:** ${stream.title}` : null,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
   const embed = new EmbedBuilder()
     .setColor(0x9146ff)
-    .setTitle(`${stream.user_name} je naživo na Twitchi!`)
-    .setURL(`https://www.twitch.tv/${encodeURIComponent(stream.user_login)}`)
+    .setTitle(`${stream.broadcasterLogin} je naživo na Twitchi!`)
+    .setURL(`https://www.twitch.tv/${encodeURIComponent(stream.broadcasterLogin)}`)
     .setDescription(description || "Stream práve začal.")
-    .setTimestamp(new Date(stream.started_at));
+    .setTimestamp(stream.startedAt ? new Date(stream.startedAt) : new Date());
 
   await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
-  console.log(`Twitch live stream announcement sent for ${stream.user_login}.`);
+  console.log(`Twitch live stream announcement sent for ${stream.broadcasterLogin}.`);
 }
 
 async function pollStream(
-  clientId: string,
-  clientSecret: string,
+  appUrl: string,
+  token: string,
 ): Promise<void> {
   if (pollInProgress) return;
   pollInProgress = true;
   try {
-    const stream = await getLiveStream(clientId, clientSecret);
-    if (!stream) {
+    const stream = await getLiveStream(appUrl, token);
+    if (!stream.isLive) {
       lastAnnouncedStreamId = null;
       return;
     }
-    if (stream.id === lastAnnouncedStreamId) return;
+    if (!stream.startedAt) {
+      throw new Error("Next app did not return the stream start time.");
+    }
+    if (stream.startedAt === lastAnnouncedStreamId) return;
 
     await announceStream(stream);
-    lastAnnouncedStreamId = stream.id;
+    lastAnnouncedStreamId = stream.startedAt;
   } finally {
     pollInProgress = false;
   }
@@ -183,17 +119,17 @@ export async function startTwitchStreamAnnouncements(): Promise<void> {
     return;
   }
 
-  const clientId = getRequiredEnv("TWITCH_CLIENT_ID");
-  const clientSecret = getRequiredEnv("TWITCH_CLIENT_SECRET");
+  const token = getRequiredEnv("STREAMERBOT_INGEST_TOKEN");
+  const appUrl = new URL(appInternalUrl).toString();
   const poll = () => {
-    void pollStream(clientId, clientSecret).catch((error: unknown) => {
-      console.error("Could not check or announce Twitch stream status:", error);
+    void pollStream(appUrl, token).catch((error: unknown) => {
+      console.error("Could not read Twitch stream status from the Next app:", error);
     });
   };
 
   poll();
   setInterval(poll, POLL_INTERVAL_MS);
   console.log(
-    `Twitch stream announcements enabled for ${twitchBroadcasterLogin}.`,
+    `Twitch stream announcements enabled via ${appUrl}.`,
   );
 }

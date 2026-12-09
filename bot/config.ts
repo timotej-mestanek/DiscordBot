@@ -14,9 +14,9 @@ export const funFactChannelId = optionalEnv("DISCORD_FUN_FACT_CHANNEL_ID");
 export const streamAnnouncementChannelId = optionalEnv(
   "DISCORD_STREAM_ANNOUNCEMENT_CHANNEL_ID",
 );
-export const twitchBroadcasterLogin =
-  optionalEnv("TWITCH_BROADCASTER_LOGIN") ?? "n4jtik";
 export const webBaseUrl = optionalEnv("WEB_BASE_URL");
+export const appInternalUrl =
+  optionalEnv("APP_INTERNAL_URL") ?? "http://app:3000";
 
 export const nicknameIcons = {
   discord: optionalEnv("DISCORD_NICKNAME_ICON") ?? "💬",
