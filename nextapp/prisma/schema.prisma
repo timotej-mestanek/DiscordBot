@@ -501,6 +501,22 @@ model TwitchStatisticEvent {
   @@index([created_at])
 }
 
+model StreamerBotGameResult {
+  game_id                 String   @id
+  twitch_user_id          String
+  twitch_user_login       String
+  winner_display_name     String
+  game                    String
+  answer                  String
+  duration_ms             Int
+  prize_type              String
+  prize_amount            Int?
+  prize_crate_id          String?
+  created_at              DateTime @default(now())
+
+  @@index([twitch_user_id, created_at])
+}
+
 model DiscordEntity {
   id         Int      @id @default(autoincrement())
   discord_id String   @unique

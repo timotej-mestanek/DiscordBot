@@ -242,6 +242,35 @@ to the `userId` sent by Streamer.bot and recorded in the point ledger atomically
 with the spin. Use outcome labels such as `POINTS` and `EXTRA POINTS` and set
 the desired award for each segment.
 
+## Streamer.bot game-result rewards
+
+Send completed game results to `POST /api/integrations/streamerbot/games/result`
+with `Authorization: Bearer <STREAMERBOT_INGEST_TOKEN>` and a JSON body:
+
+```json
+{
+  "gameId": "unique-game-id",
+  "durationMs": 3247,
+  "winner": {
+    "userId": "123456789",
+    "displayName": "Janko",
+    "login": "janko",
+    "game": "trivia",
+    "answer": "bratislava"
+  },
+  "prize": { "type": "points", "amount": 1573 }
+}
+```
+
+Supported prizes are `points` and `eggs` with a positive integer `amount`, or
+`crate` and `key` with no amount (one item each). Points are added to the
+winner's N4JT Twitch custom-point balance, not Twitch Channel Points. Eggs are
+added to the winner's Golden Eggs balance. Crates and keys are selected at
+random from currently active season crates; keys are only selected from crates
+that require a key. Inventory and egg prizes require the winner's Twitch account
+to be linked to an N4JT account. `gameId` is the idempotency key, so retrying a
+completed result will not award it twice.
+
 ## Streamer.bot timer and voting overlays
 
 Add `/overlays/timer` and `/overlays/voting` as OBS Browser Sources, or copy
