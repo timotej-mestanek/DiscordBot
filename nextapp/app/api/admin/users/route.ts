@@ -33,6 +33,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isTwitchIdLikeName(name: string | null | undefined, id: string): boolean {
+  const trimmed = name?.trim();
+  return !trimmed || trimmed === id || /^\d+$/.test(trimmed);
+}
+
 class InventoryAdjustmentError extends Error {
   constructor(message: string) {
     super(message);
@@ -215,13 +220,25 @@ export async function GET() {
       users.set(key, row);
     }
     const previousIdentity = row[provider];
+    const previousName = previousIdentity?.name;
+    const identityName =
+      provider === "twitch" &&
+      isTwitchIdLikeName(name, id) &&
+      previousName &&
+      !isTwitchIdLikeName(previousName, id)
+        ? previousName
+        : name || previousName || id;
     row[provider] = {
       id,
-      name: name || previousIdentity?.name || id,
+      name: identityName,
       points: points ?? previousIdentity?.points ?? 0,
     };
-    if (row.accountId === null && (!row.displayName || row.displayName === id)) {
-      row.displayName = name || id;
+    if (
+      row.accountId === null &&
+      (!row.displayName ||
+        (provider === "twitch" && isTwitchIdLikeName(row.displayName, id)))
+    ) {
+      row.displayName = identityName;
     }
     return row;
   };
