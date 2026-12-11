@@ -67,7 +67,7 @@ type AdminData = {
 };
 
 const currencyLabel = (currency: Currency) =>
-  currency === "discord" ? "Discord points" : "Twitch CustomBody";
+  currency === "discord" ? "Discord points" : "Twitch Najtíčky";
 
 export default function AdminPanel({ view }: { view: "settings" | "logs" }) {
   const [data, setData] = useState<AdminData | null>(null);
@@ -439,8 +439,8 @@ export default function AdminPanel({ view }: { view: "settings" | "logs" }) {
           <label className="text-sm text-zinc-300">
             Currency
             <select name="currency" required className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2">
-              <option value="discord">Discord points</option>
-              <option value="twitch_custom">Twitch CustomBody</option>
+              <option value="discord">Discord Najtíčky</option>
+              <option value="twitch_custom">Twitch Najtíčky</option>
             </select>
           </label>
           <label className="text-sm text-zinc-300">

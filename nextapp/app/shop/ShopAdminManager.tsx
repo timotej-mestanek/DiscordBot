@@ -788,7 +788,7 @@ export default function ShopAdminManager({
           </label>
         )}
         <label className="text-xs font-medium text-zinc-400">
-          Price · Discord points
+          Price · Discord Najtíčky
           <input
             name="discordPrice"
             type="number"
@@ -800,7 +800,7 @@ export default function ShopAdminManager({
           />
         </label>
         <label className="text-xs font-medium text-zinc-400">
-          Price · Twitch CustomBody
+          Price · Twitch Najtíčky
           <input
             name="twitchPrice"
             type="number"

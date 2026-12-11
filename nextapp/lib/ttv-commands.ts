@@ -77,7 +77,7 @@ export const ttvCommandGroups: TtvCommandGroup[] = [
       {
         id: "points",
         name: "!points",
-        description: "Show a user's Twitch CustomBody balance.",
+        description: "Show a user's Twitch Najtíčky balance.",
         usage: "!points",
         roles: ["everyone"],
       },
@@ -85,21 +85,21 @@ export const ttvCommandGroups: TtvCommandGroup[] = [
         id: "givepoints",
         name: "!givepoints",
         description:
-          "Transfer Twitch CustomBody points from the sender to another user.",
+          "Transfer Twitch Najtíčky points from the sender to another user.",
         usage: "!givepoints <user> <amount>",
         roles: ["everyone"],
       },
       {
         id: "addpoints",
         name: "!addpoints",
-        description: "Add Twitch CustomBody points to a user.",
+        description: "Add Twitch Najtíčky points to a user.",
         usage: "!addpoints <user> <amount>",
         roles: ["mods"],
       },
       {
         id: "removepoints",
         name: "!removepoints",
-        description: "Remove Twitch CustomBody points from a user.",
+        description: "Remove Twitch Najtíčky points from a user.",
         usage: "!removepoints <user> <amount>",
         roles: ["mods"],
       },

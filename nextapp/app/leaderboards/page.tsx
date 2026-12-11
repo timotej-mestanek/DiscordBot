@@ -75,9 +75,9 @@ export default async function LeaderboardsPage() {
         </p>
 
         <section className="mt-8 grid gap-5 md:grid-cols-2">
-          <Ranking title="Total points" entries={overall} />
-          <Ranking title="Twitch CustomBody" entries={twitch} />
-          <Ranking title="Discord points" entries={discord} />
+          <Ranking title="Total Najtíčky" entries={overall} />
+          <Ranking title="Twitch Najtíčky" entries={twitch} />
+          <Ranking title="Discord Najtíčky" entries={discord} />
           <Ranking
             title="Most profanity"
             entries={profanity.map((entry) => ({

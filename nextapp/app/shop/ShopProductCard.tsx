@@ -170,7 +170,7 @@ export default function ShopProductCard({
   const connected =
     currency === "discord" ? linked?.discord ?? false : linked?.twitch ?? false;
   const currencyLabel =
-    currency === "discord" ? "Discord points" : "Twitch CustomBody";
+    currency === "discord" ? "Discord Najtíčky" : "Twitch Najtíčky";
   const productKind =
     product.productType === "black_market_crate"
       ? "Crate"

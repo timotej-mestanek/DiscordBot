@@ -408,7 +408,7 @@ export default function WheelAdminPanel() {
           <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
             Configure prizes, probabilities, colors, and animation duration. A sub, donation,
             or custom Streamer.bot event can start the main wheel; landing on a VIP segment then
-            spins the VIP wheel. Add a Twitch CustomBody point reward to any outcome to
+            spins the VIP wheel. Add a Twitch Najtíčky point reward to any outcome to
             automatically credit the viewer who spun it. The game profile is selected based on
             the current Twitch game.
           </p>

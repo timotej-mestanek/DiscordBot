@@ -11,8 +11,8 @@ type RankingMode = "overall" | "twitch" | "discord";
 
 const modes: Array<{ id: RankingMode; label: string }> = [
   { id: "overall", label: "Overall" },
-  { id: "twitch", label: "Twitch CustomBody" },
-  { id: "discord", label: "Discord" },
+  { id: "twitch", label: "Twitch Najtíčky" },
+  { id: "discord", label: "Discord Najtíčky" },
 ];
 
 type Rankings = Record<RankingMode, RankingEntry[]>;
@@ -113,9 +113,6 @@ export default function RankingSwitcher({
           </button>
         ))}
       </nav>
-      <p className="mt-3 text-xs text-zinc-500">
-        Overall combines Discord points and Twitch CustomBody linked to the same account. Twitch Channel Points are not available.
-      </p>
       {refreshError ? (
         <p role="status" className="mt-3 text-xs text-amber-300">
           {refreshError}

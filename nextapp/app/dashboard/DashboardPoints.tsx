@@ -21,7 +21,7 @@ export type AccountBalances = {
 };
 
 function currencyName(currency: Currency) {
-  return currency === "discord" ? "Discord points" : "Twitch CustomBody";
+  return currency === "discord" ? "Discord Najtíčky" : "Twitch Najtíčky";
 }
 
 export default function DashboardPoints({

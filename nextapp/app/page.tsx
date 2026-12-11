@@ -95,13 +95,10 @@ export default async function Home() {
               N4JT<span className="text-sky-300">.</span>
             </h1>
             <h2 className="mt-8 max-w-3xl text-2xl font-semibold leading-tight tracking-tight text-zinc-100 sm:text-4xl lg:text-5xl">
-              The N4JT stream,
-              <span className="block text-sky-200">and everything around it.</span>
+              Fajnová komunita 
+              <span className="block text-sky-200">a vlastne všecko okolo teho</span>
             </h2>
-            <p className="mt-5 max-w-xl text-base leading-7 text-zinc-400 sm:text-lg">
-              Live status, clips, upcoming streams, and community rankings —
-              all here.
-            </p>
+
 
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a
@@ -110,7 +107,7 @@ export default async function Home() {
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-sky-500 px-6 font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
               >
-                Watch on Twitch
+                Mrkaj na twitch
                 <span aria-hidden="true">↗</span>
               </a>
               <a
@@ -125,16 +122,6 @@ export default async function Home() {
 
             {(discordUrl || instagramUrl) && (
               <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm text-zinc-400">
-                {discordUrl && (
-                  <a
-                    className="transition-colors hover:text-sky-200"
-                    href={discordUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Discord
-                  </a>
-                )}
                 {instagramUrl && (
                   <a
                     className="transition-colors hover:text-sky-200"
@@ -272,7 +259,7 @@ export default async function Home() {
       </StreamStatusProvider>
 
       <footer className="border-t border-zinc-800 px-4 py-6 text-center text-xs text-zinc-500">
-        Twitch CustomBody and Discord points are separate currencies. Twitch Channel Points are not processed by this app.
+        Twitch Najticky a Discord Najticky tady aplikuješ, nic víc.
       </footer>
     </main>
   );
