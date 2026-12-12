@@ -56,6 +56,8 @@ export async function GET() {
     accounts,
     discordEntities,
     twitchEntities,
+    legacyTwitchEntities,
+    linkedTwitchNames,
     twitchBalances,
     chatGroups,
     followerGroups,
@@ -115,6 +117,14 @@ export async function GET() {
     }),
     prisma.twitchEntity.findMany({
       select: { twitch_id: true, name: true },
+    }),
+    prisma.entity.findMany({
+      where: { twitch_id: { not: null } },
+      select: { twitch_id: true, name: true },
+    }),
+    prisma.discordTwitchConnection.findMany({
+      where: { twitch_id: { not: null } },
+      select: { twitch_id: true, twitch_name: true },
     }),
     prisma.twitchCustomPointBalance.findMany({
       select: { twitch_user_id: true, twitch_user_login: true, points: true },
@@ -234,9 +244,8 @@ export async function GET() {
       points: points ?? previousIdentity?.points ?? 0,
     };
     if (
-      row.accountId === null &&
-      (!row.displayName ||
-        (provider === "twitch" && isTwitchIdLikeName(row.displayName, id)))
+      !row.displayName ||
+      (provider === "twitch" && isTwitchIdLikeName(row.displayName, id))
     ) {
       row.displayName = identityName;
     }
@@ -252,6 +261,14 @@ export async function GET() {
   for (const entity of twitchEntities) {
     const balance = twitchPoints.get(entity.twitch_id);
     addIdentity("twitch", entity.twitch_id, entity.name, balance?.points ?? 0);
+  }
+  for (const entity of legacyTwitchEntities) {
+    if (entity.twitch_id) addIdentity("twitch", entity.twitch_id, entity.name);
+  }
+  for (const connection of linkedTwitchNames) {
+    if (connection.twitch_id && connection.twitch_name) {
+      addIdentity("twitch", connection.twitch_id, connection.twitch_name);
+    }
   }
   for (const balance of twitchBalances) {
     addIdentity(
