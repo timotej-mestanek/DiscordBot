@@ -84,18 +84,126 @@ async function lookupPointName(
   return name;
 }
 
-async function getPointDisplayName(
-  provider: "discord" | "twitch",
+type PointNameRequest = {
+  provider: "discord" | "twitch";
+  providerUserId: string;
+  candidates?: Array<string | null | undefined>;
+};
+
+function isUsablePointName(
+  name: string | null | undefined,
   providerUserId: string,
-  ...candidates: Array<string | null | undefined>
-): Promise<string> {
-  const usableName = candidates.find(
-    (candidate) => candidate?.trim() && candidate.trim() !== providerUserId,
+): name is string {
+  const trimmed = name?.trim();
+  return Boolean(trimmed && trimmed !== providerUserId && !/^\d+$/.test(trimmed));
+}
+
+export async function resolvePointDisplayNames(
+  requests: PointNameRequest[],
+): Promise<Map<string, string | null>> {
+  const names = new Map<string, string | null>();
+  const twitchIds = new Set<string>();
+  const discordRequests: PointNameRequest[] = [];
+  const pendingRequests: Array<{
+    key: string;
+    request: Promise<string | null>;
+  }> = [];
+
+  for (const request of requests) {
+    const key = `${request.provider}:${request.providerUserId}`;
+    const candidate = request.candidates?.find((name) =>
+      isUsablePointName(name, request.providerUserId),
+    );
+    if (candidate) {
+      names.set(key, candidate.trim());
+      continue;
+    }
+
+    const cached = pointNameCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      names.set(
+        key,
+        isUsablePointName(cached.name, request.providerUserId)
+          ? cached.name.trim()
+          : null,
+      );
+      continue;
+    }
+    const pending = pendingPointNameLookups.get(key);
+    if (pending) {
+      pendingRequests.push({ key, request: pending });
+      continue;
+    }
+
+    if (request.provider === "twitch") twitchIds.add(request.providerUserId);
+    else discordRequests.push(request);
+  }
+
+  const pendingNames = await Promise.all(
+    pendingRequests.map(async ({ key, request }) => [key, await request] as const),
   );
-  if (usableName) return usableName.trim();
-  const resolvedName = await lookupPointName(provider, providerUserId);
-  if (resolvedName && resolvedName !== providerUserId) return resolvedName;
-  return provider === "discord" ? "Discord user" : "Twitch user";
+  for (const [key, name] of pendingNames) names.set(key, name);
+
+  if (twitchIds.size > 0) {
+    const storedNames = await prisma.twitchEntity.findMany({
+      where: { twitch_id: { in: [...twitchIds] } },
+      select: { twitch_id: true, name: true },
+    });
+    for (const stored of storedNames) {
+      if (!isUsablePointName(stored.name, stored.twitch_id)) continue;
+      const key = `twitch:${stored.twitch_id}`;
+      pointNameCache.set(key, {
+        name: stored.name,
+        expiresAt: Date.now() + POINT_NAME_CACHE_TTL_MS,
+      });
+      names.set(key, stored.name.trim());
+      twitchIds.delete(stored.twitch_id);
+    }
+  }
+
+  if (twitchIds.size > 0) {
+    let resolvedNames: Map<string, string>;
+    try {
+      resolvedNames = await getTwitchUserNames([...twitchIds]);
+    } catch (error) {
+      console.error("Twitch leaderboard name lookup failed:", error);
+      resolvedNames = new Map();
+    }
+    const namesToPersist = [...twitchIds].flatMap((id) => {
+      const name = resolvedNames.get(id);
+      return isUsablePointName(name, id) ? [{ id, name: name.trim() }] : [];
+    });
+    for (let offset = 0; offset < namesToPersist.length; offset += 100) {
+      await prisma.$transaction(
+        namesToPersist.slice(offset, offset + 100).map(({ id, name }) =>
+          prisma.twitchEntity.upsert({
+            where: { twitch_id: id },
+            create: { twitch_id: id, name },
+            update: { name },
+          }),
+        ),
+      );
+    }
+    for (const id of twitchIds) {
+      const key = `twitch:${id}`;
+      const name = resolvedNames.get(id) ?? null;
+      pointNameCache.set(key, { name, expiresAt: Date.now() + POINT_NAME_CACHE_TTL_MS });
+      names.set(key, isUsablePointName(name, id) ? name.trim() : null);
+    }
+  }
+
+  const discordNames = await Promise.all(
+    discordRequests.map(async ({ providerUserId }) => ({
+      key: `discord:${providerUserId}`,
+      providerUserId,
+      name: await lookupPointName("discord", providerUserId),
+    })),
+  );
+  for (const { key, providerUserId, name } of discordNames) {
+    names.set(key, isUsablePointName(name, providerUserId) ? name.trim() : null);
+  }
+
+  return names;
 }
 
 export async function getAccountPointBalances(identities: AccountIdentity[]) {
@@ -202,17 +310,20 @@ export async function getPointRanking(
               points: item.points,
             };
           });
-    return Promise.all(
-      rows.slice(0, limit).map(async (row) => ({
-        name: await getPointDisplayName(
-          row.provider,
-          row.providerUserId,
-          row.identityName,
-          row.fallbackName,
-        ),
-        points: row.points,
+    const rankedRows = rows.slice(0, limit);
+    const names = await resolvePointDisplayNames(
+      rankedRows.map((row) => ({
+        provider: row.provider,
+        providerUserId: row.providerUserId,
+        candidates: [row.identityName, row.fallbackName],
       })),
     );
+    return rankedRows.map((row) => ({
+      name:
+        names.get(`${row.provider}:${row.providerUserId}`) ??
+        (row.provider === "discord" ? "Discord user" : "Twitch user"),
+      points: row.points,
+    }));
   }
 
   const combined = new Map<
@@ -270,16 +381,19 @@ export async function getPointRanking(
   const ranked = [...combined.values()]
     .sort((left, right) => right.points - left.points)
     .slice(0, limit);
-  return Promise.all(
-    ranked.map(async (entry) => ({
-      name: await getPointDisplayName(
-        entry.nameProvider,
-        entry.nameProviderUserId,
-        entry.name,
-      ),
-      points: entry.points,
+  const names = await resolvePointDisplayNames(
+    ranked.map((entry) => ({
+      provider: entry.nameProvider,
+      providerUserId: entry.nameProviderUserId,
+      candidates: [entry.name],
     })),
   );
+  return ranked.map((entry) => ({
+    name:
+      names.get(`${entry.nameProvider}:${entry.nameProviderUserId}`) ??
+      (entry.nameProvider === "discord" ? "Discord user" : "Twitch user"),
+    points: entry.points,
+  }));
 }
 
 export async function changePointBalance(

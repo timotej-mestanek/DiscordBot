@@ -6,6 +6,7 @@ import {
   changePointBalance,
   InsufficientPointsError,
   isSupportedPointCurrency,
+  resolvePointDisplayNames,
 } from "@/lib/points";
 
 type Provider = "discord" | "twitch";
@@ -33,7 +34,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isTwitchIdLikeName(name: string | null | undefined, id: string): boolean {
+function isIdLikeName(name: string | null | undefined, id: string): boolean {
   const trimmed = name?.trim();
   return !trimmed || trimmed === id || /^\d+$/.test(trimmed);
 }
@@ -56,14 +57,11 @@ export async function GET() {
     accounts,
     discordEntities,
     twitchEntities,
-    legacyTwitchEntities,
+    legacyEntities,
     linkedTwitchNames,
     twitchBalances,
     chatGroups,
     followerGroups,
-    gameResultGroups,
-    gamblingGroups,
-    profanityGroups,
     shopProducts,
     blackMarketItems,
     crates,
@@ -122,8 +120,10 @@ export async function GET() {
       select: { twitch_id: true, name: true },
     }),
     prisma.entity.findMany({
-      where: { twitch_id: { not: null } },
-      select: { twitch_id: true, name: true },
+      where: {
+        OR: [{ twitch_id: { not: null } }, { discord_id: { not: null } }],
+      },
+      select: { twitch_id: true, discord_id: true, name: true },
     }),
     prisma.discordTwitchConnection.findMany({
       where: { twitch_id: { not: null } },
@@ -141,23 +141,6 @@ export async function GET() {
     }),
     prisma.streamerBotTwitchFollowEvent.groupBy({
       by: ["twitch_user_id", "display_name"],
-      _max: { created_at: true },
-      orderBy: { _max: { created_at: "desc" } },
-    }),
-    prisma.streamerBotGameResult.groupBy({
-      by: ["twitch_user_id", "winner_display_name"],
-      _max: { created_at: true },
-      orderBy: { _max: { created_at: "desc" } },
-    }),
-    prisma.gamblingEvent.groupBy({
-      by: ["provider_user_id", "display_name"],
-      where: { platform: "twitch" },
-      _max: { created_at: true },
-      orderBy: { _max: { created_at: "desc" } },
-    }),
-    prisma.profanityCategoryEvent.groupBy({
-      by: ["provider_user_id", "display_name"],
-      where: { platform: "twitch" },
       _max: { created_at: true },
       orderBy: { _max: { created_at: "desc" } },
     }),
@@ -252,10 +235,9 @@ export async function GET() {
     const previousIdentity = row[provider];
     const previousName = previousIdentity?.name;
     const identityName =
-      provider === "twitch" &&
-      isTwitchIdLikeName(name, id) &&
+      isIdLikeName(name, id) &&
       previousName &&
-      !isTwitchIdLikeName(previousName, id)
+      !isIdLikeName(previousName, id)
         ? previousName
         : name || previousName || id;
     row[provider] = {
@@ -265,7 +247,7 @@ export async function GET() {
     };
     if (
       !row.displayName ||
-      (provider === "twitch" && isTwitchIdLikeName(row.displayName, id))
+      isIdLikeName(row.displayName, id)
     ) {
       row.displayName = identityName;
     }
@@ -282,31 +264,14 @@ export async function GET() {
     const balance = twitchPoints.get(entity.twitch_id);
     addIdentity("twitch", entity.twitch_id, entity.name, balance?.points ?? 0);
   }
-  for (const entity of legacyTwitchEntities) {
+  for (const entity of legacyEntities) {
     if (entity.twitch_id) addIdentity("twitch", entity.twitch_id, entity.name);
+    if (entity.discord_id) addIdentity("discord", entity.discord_id, entity.name);
   }
   for (const connection of linkedTwitchNames) {
     if (connection.twitch_id && connection.twitch_name) {
       addIdentity("twitch", connection.twitch_id, connection.twitch_name);
     }
-  }
-  const seenGameResultNames = new Set<string>();
-  for (const result of gameResultGroups) {
-    if (seenGameResultNames.has(result.twitch_user_id)) continue;
-    seenGameResultNames.add(result.twitch_user_id);
-    addIdentity("twitch", result.twitch_user_id, result.winner_display_name);
-  }
-  const seenGamblingNames = new Set<string>();
-  for (const event of gamblingGroups) {
-    if (seenGamblingNames.has(event.provider_user_id)) continue;
-    seenGamblingNames.add(event.provider_user_id);
-    addIdentity("twitch", event.provider_user_id, event.display_name);
-  }
-  const seenProfanityNames = new Set<string>();
-  for (const event of profanityGroups) {
-    if (seenProfanityNames.has(event.provider_user_id)) continue;
-    seenProfanityNames.add(event.provider_user_id);
-    addIdentity("twitch", event.provider_user_id, event.display_name);
   }
   for (const balance of twitchBalances) {
     addIdentity(
@@ -329,8 +294,48 @@ export async function GET() {
     seenFollowerIds.add(follower.twitch_user_id);
     addIdentity("twitch", follower.twitch_user_id, follower.display_name).isTwitchFollower = true;
   }
+
+  const nameRequests = [...users.values()].flatMap((row) => [
+    ...(row.twitch && isIdLikeName(row.twitch.name, row.twitch.id)
+      ? [{
+          provider: "twitch" as const,
+          providerUserId: row.twitch.id,
+          candidates: [row.twitch.name],
+        }]
+      : []),
+    ...(row.discord && isIdLikeName(row.discord.name, row.discord.id)
+      ? [{
+          provider: "discord" as const,
+          providerUserId: row.discord.id,
+          candidates: [row.discord.name],
+        }]
+      : []),
+  ]);
+  const resolvedNames = await resolvePointDisplayNames(nameRequests);
+  const namedUsers = [...users.values()].map((row) => {
+    const twitchName = row.twitch
+      ? resolvedNames.get(`twitch:${row.twitch.id}`)
+      : null;
+    const discordName = row.discord
+      ? resolvedNames.get(`discord:${row.discord.id}`)
+      : null;
+    const twitch =
+      row.twitch && twitchName ? { ...row.twitch, name: twitchName } : row.twitch;
+    const discord =
+      row.discord && discordName ? { ...row.discord, name: discordName } : row.discord;
+    const displayNameIsId = [row.twitch?.id, row.discord?.id].some(
+      (id) => id && isIdLikeName(row.displayName, id),
+    );
+    const displayName = displayNameIsId
+      ? [twitch, discord].find(
+          (identity) => identity && !isIdLikeName(identity.name, identity.id),
+        )?.name ?? row.displayName
+      : row.displayName;
+    return { ...row, displayName, twitch, discord };
+  });
+
   return NextResponse.json({
-    users: [...users.values()].sort((a, b) =>
+    users: namedUsers.sort((a, b) =>
       a.displayName.localeCompare(b.displayName),
     ),
     shopProducts,
