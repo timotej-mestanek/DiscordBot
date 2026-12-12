@@ -61,6 +61,9 @@ export async function GET() {
     twitchBalances,
     chatGroups,
     followerGroups,
+    gameResultGroups,
+    gamblingGroups,
+    profanityGroups,
     shopProducts,
     blackMarketItems,
     crates,
@@ -138,6 +141,23 @@ export async function GET() {
     }),
     prisma.streamerBotTwitchFollowEvent.groupBy({
       by: ["twitch_user_id", "display_name"],
+      _max: { created_at: true },
+      orderBy: { _max: { created_at: "desc" } },
+    }),
+    prisma.streamerBotGameResult.groupBy({
+      by: ["twitch_user_id", "winner_display_name"],
+      _max: { created_at: true },
+      orderBy: { _max: { created_at: "desc" } },
+    }),
+    prisma.gamblingEvent.groupBy({
+      by: ["provider_user_id", "display_name"],
+      where: { platform: "twitch" },
+      _max: { created_at: true },
+      orderBy: { _max: { created_at: "desc" } },
+    }),
+    prisma.profanityCategoryEvent.groupBy({
+      by: ["provider_user_id", "display_name"],
+      where: { platform: "twitch" },
       _max: { created_at: true },
       orderBy: { _max: { created_at: "desc" } },
     }),
@@ -270,6 +290,24 @@ export async function GET() {
       addIdentity("twitch", connection.twitch_id, connection.twitch_name);
     }
   }
+  const seenGameResultNames = new Set<string>();
+  for (const result of gameResultGroups) {
+    if (seenGameResultNames.has(result.twitch_user_id)) continue;
+    seenGameResultNames.add(result.twitch_user_id);
+    addIdentity("twitch", result.twitch_user_id, result.winner_display_name);
+  }
+  const seenGamblingNames = new Set<string>();
+  for (const event of gamblingGroups) {
+    if (seenGamblingNames.has(event.provider_user_id)) continue;
+    seenGamblingNames.add(event.provider_user_id);
+    addIdentity("twitch", event.provider_user_id, event.display_name);
+  }
+  const seenProfanityNames = new Set<string>();
+  for (const event of profanityGroups) {
+    if (seenProfanityNames.has(event.provider_user_id)) continue;
+    seenProfanityNames.add(event.provider_user_id);
+    addIdentity("twitch", event.provider_user_id, event.display_name);
+  }
   for (const balance of twitchBalances) {
     addIdentity(
       "twitch",
@@ -291,7 +329,6 @@ export async function GET() {
     seenFollowerIds.add(follower.twitch_user_id);
     addIdentity("twitch", follower.twitch_user_id, follower.display_name).isTwitchFollower = true;
   }
-
   return NextResponse.json({
     users: [...users.values()].sort((a, b) =>
       a.displayName.localeCompare(b.displayName),

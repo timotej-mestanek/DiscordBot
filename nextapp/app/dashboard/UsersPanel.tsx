@@ -94,6 +94,7 @@ export default function UsersPanel() {
     );
   }, [data, search]);
 
+  console.log("visibleUsers", visibleUsers);
   async function submitAction(action: InventoryAction): Promise<boolean> {
     setBusy(true);
     setActionError("");
