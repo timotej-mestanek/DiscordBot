@@ -119,24 +119,25 @@ export async function resolvePointDisplayNames(
       continue;
     }
 
-    const cached = pointNameCache.get(key);
-    if (cached && cached.expiresAt > Date.now()) {
-      names.set(
-        key,
-        isUsablePointName(cached.name, request.providerUserId)
-          ? cached.name.trim()
-          : null,
-      );
-      continue;
-    }
-    const pending = pendingPointNameLookups.get(key);
-    if (pending) {
-      pendingRequests.push({ key, request: pending });
-      continue;
-    }
-
     if (request.provider === "twitch") twitchIds.add(request.providerUserId);
-    else discordRequests.push(request);
+    else {
+      const cached = pointNameCache.get(key);
+      if (cached && cached.expiresAt > Date.now()) {
+        names.set(
+          key,
+          isUsablePointName(cached.name, request.providerUserId)
+            ? cached.name.trim()
+            : null,
+        );
+        continue;
+      }
+      const pending = pendingPointNameLookups.get(key);
+      if (pending) {
+        pendingRequests.push({ key, request: pending });
+        continue;
+      }
+      discordRequests.push(request);
+    }
   }
 
   const pendingNames = await Promise.all(
@@ -158,6 +159,26 @@ export async function resolvePointDisplayNames(
       });
       names.set(key, stored.name.trim());
       twitchIds.delete(stored.twitch_id);
+    }
+
+    for (const id of [...twitchIds]) {
+      const key = `twitch:${id}`;
+      const cached = pointNameCache.get(key);
+      if (!cached || cached.expiresAt <= Date.now()) continue;
+      if (isUsablePointName(cached.name, id)) {
+        names.set(key, cached.name.trim());
+        twitchIds.delete(id);
+      }
+    }
+
+    for (const id of [...twitchIds]) {
+      const key = `twitch:${id}`;
+      const pending = pendingPointNameLookups.get(key);
+      if (!pending) continue;
+      const name = await pending;
+      if (!isUsablePointName(name, id)) continue;
+      names.set(key, name.trim());
+      twitchIds.delete(id);
     }
   }
 
