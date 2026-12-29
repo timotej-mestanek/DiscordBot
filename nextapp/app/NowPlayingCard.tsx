@@ -36,7 +36,7 @@ export default function NowPlayingCard({
 
   const track = playback?.is_playing ? playback.item : null;
   return (
-    <article className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+    <article className="rounded-2xl p-5">
       <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300">Now playing</p>
       {track ? (
         <div className="mt-4 flex gap-4">

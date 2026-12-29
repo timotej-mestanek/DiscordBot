@@ -3,7 +3,7 @@ import LogoutForm from "./LogoutForm";
 
 type AppHeaderProps = {
   account: { display_name: string; role: string } | null;
-  section?: "shop" | "inventory" | "account" | "games";
+  section?: "home" | "shop" | "inventory" | "account" | "games";
   shopTab?: "default" | "blackmarket";
   adminView?: boolean;
   adminTab?: string;
@@ -63,6 +63,9 @@ export default function AppHeader({
           className={`app-main-nav${adminView && isAdmin ? " is-admin" : ""}`}
           aria-label={adminView && isAdmin ? "Admin navigation" : "Main navigation"}
         >
+          <MainLink href="/" active={section === "home"}>
+            Home
+          </MainLink>
           {adminView && isAdmin ? (
             <>
               {adminLinks.map((item) => (
@@ -117,12 +120,12 @@ export default function AppHeader({
                   Inventory
                 </MainLink>
               )}
-            <MainLink
-              href={account ? "/dashboard?view=user&tab=account" : "/login"}
-              active={section === "account"}
-            >
-              Account
-            </MainLink>
+              <MainLink
+                href={account ? "/dashboard?view=user&tab=account" : "/login"}
+                active={section === "account"}
+              >
+                Account
+              </MainLink>
             </>
           )}
         </nav>

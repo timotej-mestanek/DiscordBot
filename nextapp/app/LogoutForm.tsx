@@ -23,7 +23,7 @@ export default function LogoutForm() {
   return (
     <form action="/api/logout" method="post" onSubmit={handleSubmit}>
       <button className="app-signout-button" type="submit">
-        Logout
+        Odhlásit sa
       </button>
     </form>
   );

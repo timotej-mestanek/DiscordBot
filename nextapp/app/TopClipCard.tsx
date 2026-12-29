@@ -31,7 +31,7 @@ export default function TopClipCard({
   }, []);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
+    <article className="overflow-hidden rounded-2xl">
       <p className="px-5 pt-5 text-sm font-semibold uppercase tracking-widest text-amber-300">Top clip</p>
       {clip ? (
         <>

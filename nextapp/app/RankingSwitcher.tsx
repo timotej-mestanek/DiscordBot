@@ -81,7 +81,7 @@ export default function RankingSwitcher({
   }, [refreshRankings]);
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-7">
+    <section className="rounded-2xl p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-sky-300">Community</p>
@@ -106,7 +106,7 @@ export default function RankingSwitcher({
             className={`rounded-lg px-3 py-2 text-sm ${
               activeMode === mode.id
                 ? "bg-sky-600 font-semibold text-white"
-                : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                : "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.12]"
             }`}
           >
             {mode.label}
@@ -124,7 +124,7 @@ export default function RankingSwitcher({
       ) : (
         <p className="mt-3 text-xs text-zinc-500">Refreshing live ranking…</p>
       )}
-      <ol className="mt-5 divide-y divide-zinc-800">
+      <ol className="mt-5 space-y-1">
         {ranking.map((entry, index) => (
           <li key={`${entry.name}-${index}`} className="flex items-center justify-between gap-3 py-3">
             <span className="flex items-center gap-3">
