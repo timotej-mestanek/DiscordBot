@@ -10,7 +10,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export async function GET(request: Request) {
   try {
     const testMode = isWheelTestMode();
-    const requestedGameId = new URL(request.url).searchParams.get("gameId");
+    const searchParams = new URL(request.url).searchParams;
+    const requestedGameId =
+      [...searchParams.entries()].find(([key]) => key.toLowerCase() === "gameid")?.[1] ??
+      null;
     let gameId: string | null = null;
     let gameName: string | null = null;
 
@@ -64,9 +67,13 @@ export async function GET(request: Request) {
     ) {
       return NextResponse.json(
         {
-          error: gameName
-            ? `Aktívna hra ${gameName} nemá zapnuté herné koleso.`
-            : "Nemá sa zapnuté žiadne herné koleso.",
+          error: gameId
+            ? !profile
+              ? `Profil herného kolesa pre Twitch game ID ${gameId} neexistuje.`
+              : `Herné koleso pre ${profile.game_name ?? gameName ?? gameId} nie je zapnuté alebo nemá platnú konfiguráciu.`
+            : gameName
+              ? `Aktívna hra ${gameName} nemá zapnuté herné koleso.`
+              : "Nemá sa zapnuté žiadne herné koleso.",
         },
         { status: 409, headers: { "Cache-Control": "no-store" } },
       );
