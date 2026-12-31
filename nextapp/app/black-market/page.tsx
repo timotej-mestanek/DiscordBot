@@ -84,15 +84,19 @@ export default async function BlackMarketPage({
       <AppHeader
         account={account}
         section="shop"
-        shopTab="blackmarket"
         adminView={adminView}
         adminTab="blackmarket"
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-8">
-        {availableProducts.length > 0 || availableShopItems.length > 0 ? (
-          <ShopCatalog
-            layout="black-market"
-            products={[
+        <ShopCatalog
+          layout="black-market"
+          shopTab={adminView ? undefined : "blackmarket"}
+          emptyMessage={
+            availableProducts.length === 0 && availableShopItems.length === 0
+              ? "No Black market products are currently available."
+              : undefined
+          }
+          products={[
               ...availableProducts.map((product) => ({
                 id: product.id,
                 name: product.name,
@@ -137,35 +141,30 @@ export default async function BlackMarketPage({
                 addToInventory: false,
                 blackMarketItemExpiry: item.expiry,
               })),
-            ].sort((left, right) => left.name.localeCompare(right.name))}
-            balances={
-              balances
-                ? {
-                    discord: balances.discord,
-                    twitch: balances.twitchCustom,
-                  }
-                : null
-            }
-            linked={
-              account
-                ? {
-                    discord: identities.some(
-                      (identity) => identity.provider === "discord",
-                    ),
-                    twitch: identities.some(
-                      (identity) => identity.provider === "twitch",
-                    ),
-                  }
-                : null
-            }
-            quantities={{}}
-            isLoggedIn={Boolean(account)}
-          />
-        ) : (
-          <p className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-sm text-zinc-400">
-            No Blackmarket products are currently available.
-          </p>
-        )}
+          ].sort((left, right) => left.name.localeCompare(right.name))}
+          balances={
+            balances
+              ? {
+                  discord: balances.discord,
+                  twitch: balances.twitchCustom,
+                }
+              : null
+          }
+          linked={
+            account
+              ? {
+                  discord: identities.some(
+                    (identity) => identity.provider === "discord",
+                  ),
+                  twitch: identities.some(
+                    (identity) => identity.provider === "twitch",
+                  ),
+                }
+              : null
+          }
+          quantities={{}}
+          isLoggedIn={Boolean(account)}
+        />
       </div>
     </main>
   );

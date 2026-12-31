@@ -226,6 +226,12 @@ Streamer.bot calls `POST /api/integrations/streamerbot/wheels/spin` with the con
 
 The endpoint returns the selected sequence (including the VIP result, when triggered) and records requests in Dashboard → Admin → **Streamer.bot API log**. It returns a conflict if the stream is offline, the active category has no enabled game profile, or the requested wheel is disabled; it returns `429` when the game spin cap has been reached. Imported spin actions announce the result or API rejection in Twitch chat and suppress duplicate-event announcements. See [the Streamer.bot setup guide](../streamerbot_plugin/README.md) for action setup and request examples.
 
+Public drop information is available from `GET /api/wheels/drops`. It
+returns the active game's enabled wheel, remaining spins, and the slices that
+have not yet been drawn since the last reset. Each `drops` item contains the
+label, color, effective probability, and optional `pointsAward`. In test mode,
+append `?gameId=<Twitch game ID>` to select a specific game profile.
+
 To test without a live stream, set `WHEEL_MODE=test`. Game-wheel requests can
 omit both `eventId` and `gameId`, for example
 `{"wheel":"game","source":"n4jt_points","userId":"123456","displayName":"Test viewer"}`.

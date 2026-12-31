@@ -51,15 +51,6 @@ export default async function Home() {
     "https://discord.gg/HXQXs6KGvz";
   return (
     <main className="app-page home-page relative min-h-screen text-white">
-      <div
-        className="ambient-hero-backdrop home-hero-backdrop home-page-backdrop"
-        aria-hidden="true"
-      >
-        <span className="home-hero-backdrop-track home-hero-backdrop-track--outer" />
-        <span className="home-hero-backdrop-track home-hero-backdrop-track--inner" />
-        <span className="home-hero-backdrop-track home-hero-backdrop-track--deep" />
-      </div>
-
       <div className="home-page-content">
         <AppHeader account={account} section="home" overlay />
 
@@ -98,35 +89,33 @@ export default async function Home() {
                   className="home-hero-portrait"
                   role="img"
                   aria-label="Profilová fotka"
-                  style={{ backgroundImage: 'url("/img/me.webp")' }}
+                  style={{ backgroundImage: 'url("/najtikProfilka.png")' }}
                 />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-          <div className="home-feature-card flex flex-col gap-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:py-8">
-            <div className="max-w-2xl">
-              <p className="home-feature-badge">
-                New · Twitch userscript
-              </p>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                N4JT Drops helper
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-zinc-300">
-                A Tampermonkey script for Twitch Drops and cases, with a
-                clearer overview and simpler controls. Setup guide coming soon.
-              </p>
-            </div>
+        <section
+          aria-label="Explore the site"
+          className="mx-auto max-w-6xl px-4 pt-8 sm:px-6"
+        >
+          <article className="home-feature-card flex h-full flex-col items-start py-6">
+            <p className="home-feature-badge">New · Browser extension</p>
+            <h2 className="mt-4 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              N4JTIK browser extension
+            </h2>
+            <p className="mt-2 flex-1 text-sm leading-6 text-zinc-300">
+              Rozšírení, které vylepší tvuj zážitek1 
+            </p>
             <a
               href="/extension"
-              className="home-feature-link inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-lg px-4 text-sm font-semibold transition-colors sm:self-center"
+              className="home-feature-link mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors"
             >
-              See the details
+              Prečítaj si o tem víc
               <span aria-hidden="true">→</span>
             </a>
-          </div>
+          </article>
         </section>
 
         <section

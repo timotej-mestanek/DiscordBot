@@ -16,7 +16,6 @@ export default async function BlackMarketAdminLayout({
       <AppHeader
         account={account}
         section="shop"
-        shopTab="blackmarket"
         adminView
         adminTab="blackmarket"
       />

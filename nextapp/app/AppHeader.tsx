@@ -4,7 +4,6 @@ import LogoutForm from "./LogoutForm";
 type AppHeaderProps = {
   account: { display_name: string; role: string } | null;
   section?: "home" | "shop" | "inventory" | "account" | "games";
-  shopTab?: "default" | "blackmarket";
   adminView?: boolean;
   adminTab?: string;
   overlay?: boolean;
@@ -49,7 +48,6 @@ function MainLink({
 export default function AppHeader({
   account,
   section,
-  shopTab,
   adminView = false,
   adminTab,
   overlay = false,
@@ -147,24 +145,6 @@ export default function AppHeader({
           )}
         </div>
       </div>
-      {shopTab && !(adminView && isAdmin) && (
-        <nav className="app-shop-subnav" aria-label="Shop sections">
-          <Link
-            href="/shop"
-            className={`app-shop-subnav-link${shopTab === "default" ? " is-active" : ""}`}
-            aria-current={shopTab === "default" ? "page" : undefined}
-          >
-            Default shop
-          </Link>
-          <Link
-            href="/black-market"
-            className={`app-shop-subnav-link${shopTab === "blackmarket" ? " is-active" : ""}`}
-            aria-current={shopTab === "blackmarket" ? "page" : undefined}
-          >
-            Blackmarket shop
-          </Link>
-        </nav>
-      )}
     </header>
   );
 }

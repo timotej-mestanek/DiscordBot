@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import ShopProductCard from "./ShopProductCard";
 import type { ShopProduct } from "./ShopProductCard";
 
 type Currency = "discord" | "twitch_custom";
 type CatalogLayout = "standard" | "compact" | "black-market";
+type ShopTab = "default" | "blackmarket";
 type Balances = { discord: number | null; twitch: number | null } | null;
 type LinkedAccounts = { discord: boolean; twitch: boolean } | null;
 
@@ -16,6 +18,8 @@ export default function ShopCatalog({
   quantities,
   isLoggedIn,
   layout = "standard",
+  shopTab,
+  emptyMessage,
 }: {
   products: ShopProduct[];
   balances: Balances;
@@ -23,6 +27,8 @@ export default function ShopCatalog({
   quantities: Record<string, number>;
   isLoggedIn: boolean;
   layout?: CatalogLayout;
+  shopTab?: ShopTab;
+  emptyMessage?: string;
 }) {
   const [currency, setCurrency] = useState<Currency>("discord");
   const [currentBalances, setCurrentBalances] = useState(balances);
@@ -88,7 +94,7 @@ export default function ShopCatalog({
 
   return (
     <div>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <header className="shop-catalog-header mb-6">
         {layout !== "black-market" && (
           <h1 className="app-page-title text-2xl font-black tracking-tight sm:text-3xl">
             Shop
@@ -96,14 +102,32 @@ export default function ShopCatalog({
         )}
         {layout === "black-market" && (
           <h1 className="app-page-title text-2xl font-black tracking-tight sm:text-3xl">
-            Blackmarket Shop
+            Black market
           </h1>
+        )}
+        {shopTab && (
+          <nav className="app-shop-subnav" aria-label="Shop sections">
+            <Link
+              href="/shop"
+              className={`app-shop-subnav-link${shopTab === "default" ? " is-active" : ""}`}
+              aria-current={shopTab === "default" ? "page" : undefined}
+            >
+              Community shop
+            </Link>
+            <Link
+              href="/black-market"
+              className={`app-shop-subnav-link${shopTab === "blackmarket" ? " is-active" : ""}`}
+              aria-current={shopTab === "blackmarket" ? "page" : undefined}
+            >
+              Black market
+            </Link>
+          </nav>
         )}
         <section
           aria-label="Choose shop currency"
-          className="flex items-center gap-2"
+          className="shop-currency-selector flex items-center gap-2"
         >
-          <div className="flex rounded-full bg-zinc-900 p-1">
+          <div className="shop-currency-switcher flex rounded-full p-1">
             {([
               {
                 id: "discord",
@@ -163,6 +187,9 @@ export default function ShopCatalog({
         </section>
       </header>
 
+      {emptyMessage && products.length === 0 ? (
+        <p className="shop-empty-state" role="status">{emptyMessage}</p>
+      ) : (
       <div className="space-y-8">
         {sections.map((section) => (
           <section
@@ -206,6 +233,7 @@ export default function ShopCatalog({
           </section>
         ))}
       </div>
+      )}
       {notice && (
         <div
           role={notice.isError ? "alert" : "status"}

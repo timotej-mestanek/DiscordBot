@@ -111,7 +111,6 @@ export default async function ShopPage({
       <AppHeader
         account={account}
         section="shop"
-        shopTab="default"
         adminView={adminView}
         adminTab="shop"
       />
@@ -185,19 +184,20 @@ export default async function ShopPage({
                     }
                     quantities={Object.fromEntries(inventoryByProduct)}
                     isLoggedIn={Boolean(account)}
+                    shopTab="default"
+                    emptyMessage={
+                      !products.some(
+                        (product) =>
+                          (product.active && product.product_type === "standard") ||
+                          (product.product_type === "standard" &&
+                            product.id === "custom-led-effect" &&
+                            (inventoryByProduct.get(product.id) ?? 0) > 0),
+                      )
+                        ? "No products are currently available."
+                        : undefined
+                    }
                   />
                 </div>
-                {!products.some(
-                  (product) =>
-                    (product.active && product.product_type === "standard") ||
-                    (product.product_type === "standard" &&
-                      product.id === "custom-led-effect" &&
-                      (inventoryByProduct.get(product.id) ?? 0) > 0),
-                ) && (
-                  <p className="mt-5 rounded-lg border border-zinc-800 bg-zinc-900 p-4 text-sm text-zinc-400">
-                    No products are currently available.
-                  </p>
-                )}
               </>
             )}
           </>

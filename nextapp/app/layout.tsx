@@ -30,7 +30,15 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ConfirmDialogProvider>
-          {children}
+          <div
+            className="site-backdrop ambient-hero-backdrop home-hero-backdrop"
+            aria-hidden="true"
+          >
+            <span className="home-hero-backdrop-track home-hero-backdrop-track--outer" />
+            <span className="home-hero-backdrop-track home-hero-backdrop-track--inner" />
+            <span className="home-hero-backdrop-track home-hero-backdrop-track--deep" />
+          </div>
+          <div className="site-content">{children}</div>
           <CookieConsentBanner />
         </ConfirmDialogProvider>
       </body>

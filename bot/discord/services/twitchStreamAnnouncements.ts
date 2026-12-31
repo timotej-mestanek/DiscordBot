@@ -1,4 +1,11 @@
-import { EmbedBuilder, NewsChannel, TextChannel } from "discord.js";
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  NewsChannel,
+  TextChannel,
+} from "discord.js";
 import {
   getRequiredEnv,
   appInternalUrl,
@@ -70,20 +77,33 @@ async function announceStream(stream: TwitchStream): Promise<void> {
     );
   }
 
+  const twitchUrl = `https://www.twitch.tv/${encodeURIComponent(stream.broadcasterLogin)}`;
   const description = [
-    stream.gameName ? `**Hra:** ${stream.gameName}` : null,
-    stream.title ? `**Názov:** ${stream.title}` : null,
+    stream.gameName ? `🎮 **${stream.gameName}**` : null,
+    "Už jsem na Twitchi — stav se na stream, pozdrav v chatu a pojďme si to užít! 💜",
   ]
     .filter((line): line is string => line !== null)
-    .join("\n");
+    .join("\n\n");
   const embed = new EmbedBuilder()
     .setColor(0x9146ff)
-    .setTitle(`${stream.broadcasterLogin} je naživo na Twitchi!`)
-    .setURL(`https://www.twitch.tv/${encodeURIComponent(stream.broadcasterLogin)}`)
-    .setDescription(description || "Stream práve začal.")
+    .setAuthor({ name: "🔴 N4JTIK JE PRÁVĚ NAŽIVO" })
+    .setTitle(stream.title || "Stream právě začal")
+    .setURL(twitchUrl)
+    .setDescription(description)
+    .setFooter({ text: "N4JTIK · Twitch live" })
     .setTimestamp(stream.startedAt ? new Date(stream.startedAt) : new Date());
 
-  await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+  const watchButton = new ButtonBuilder()
+    .setLabel("Sledovat na Twitchi")
+    .setStyle(ButtonStyle.Link)
+    .setURL(twitchUrl);
+  const actions = new ActionRowBuilder<ButtonBuilder>().addComponents(watchButton);
+
+  await channel.send({
+    embeds: [embed],
+    components: [actions],
+    allowedMentions: { parse: [] },
+  });
   console.log(`Twitch live stream announcement sent for ${stream.broadcasterLogin}.`);
 }
 
