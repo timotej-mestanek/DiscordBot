@@ -10,15 +10,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export async function GET(request: Request) {
   try {
     const testMode = isWheelTestMode();
+    const requestedGameId = new URL(request.url).searchParams.get("gameId");
     let gameId: string | null = null;
     let gameName: string | null = null;
 
-    if (testMode) {
-      const requestedGameId = new URL(request.url).searchParams.get("gameId");
-      if (requestedGameId && /^\d{1,32}$/.test(requestedGameId)) {
-        gameId = requestedGameId;
+    if (requestedGameId !== null) {
+      if (!/^\d{1,32}$/.test(requestedGameId)) {
+        return NextResponse.json(
+          { error: "Neplatné Twitch game ID." },
+          { status: 400, headers: { "Cache-Control": "no-store" } },
+        );
       }
-    } else {
+      gameId = requestedGameId;
+    } else if (!testMode) {
       const liveStatus = await getTwitchLiveStatus();
       if (!liveStatus.isLive || !liveStatus.gameId || !liveStatus.gameName) {
         return NextResponse.json(

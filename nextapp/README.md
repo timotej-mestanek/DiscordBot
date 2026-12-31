@@ -229,8 +229,10 @@ The endpoint returns the selected sequence (including the VIP result, when trigg
 Public drop information is available from `GET /api/wheels/drops`. It
 returns the active game's enabled wheel, remaining spins, and the slices that
 have not yet been drawn since the last reset. Each `drops` item contains the
-label, color, effective probability, and optional `pointsAward`. In test mode,
-append `?gameId=<Twitch game ID>` to select a specific game profile.
+label, color, effective probability, and optional `pointsAward`. Append
+`?gameId=<Twitch game ID>` to select a specific game profile without requiring
+the stream to be live. Without a `gameId`, it uses the active Twitch game, or
+the first enabled game profile when `WHEEL_MODE=test`.
 
 To test without a live stream, set `WHEEL_MODE=test`. Game-wheel requests can
 omit both `eventId` and `gameId`, for example
