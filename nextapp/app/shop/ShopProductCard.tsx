@@ -194,10 +194,10 @@ export default function ShopProductCard({
   return (
     <article
       id={product.id === "custom-led-effect" ? "custom-led-effect" : undefined}
-      className="relative flex h-full flex-col"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 hover:border-sky-300/30 hover:shadow-xl hover:shadow-sky-950/20"
     >
       <div
-        className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden ${
+        className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border-b border-white/[0.06] ${
           product.productType === "black_market_key"
             ? "text-amber-300"
             : product.productType === "black_market_crate"
@@ -213,6 +213,17 @@ export default function ShopProductCard({
                 : `radial-gradient(ellipse at center, ${product.cardColor}20, transparent 68%)`,
         }}
       >
+        <span
+          className={`absolute left-3 top-3 z-10 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] backdrop-blur ${
+            product.productType === "black_market_key"
+              ? "border-amber-300/25 bg-amber-950/65 text-amber-200"
+              : product.productType === "black_market_crate"
+                ? "border-orange-300/25 bg-orange-950/65 text-orange-200"
+                : "border-sky-300/20 bg-slate-950/65 text-sky-200"
+          }`}
+        >
+          {productKind}
+        </span>
         <ShopProductArtwork product={product} />
       </div>
       {product.productType === "black_market_crate" && (
@@ -296,25 +307,14 @@ export default function ShopProductCard({
           </div>
         </>
       )}
-      <div className={`flex flex-1 flex-col px-2 text-center ${compact ? "pb-2 pt-1" : "pb-3 pt-1"}`}>
-        {!compact && (
-          <p
-            className={`text-[10px] font-bold uppercase tracking-[0.2em] ${
-              product.productType === "black_market_key"
-                ? "text-amber-300"
-                : product.productType === "black_market_crate"
-                  ? "text-orange-200"
-                  : "text-sky-300"
-            }`}
-          >
-            {productKind}
-            {product.blackMarketCrate && product.productType === "black_market_key"
-              ? ` for ${product.blackMarketCrate.name}`
-              : ""}
+      <div className={`flex flex-1 flex-col px-3 text-center ${compact ? "pb-2 pt-3" : "pb-3 pt-3"}`}>
+        {!compact && product.blackMarketCrate && product.productType === "black_market_key" && (
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">
+            For {product.blackMarketCrate.name}
           </p>
         )}
         <h2 className={`break-words font-bold text-white ${
-          compact ? "text-sm sm:text-base" : "mt-1 text-lg sm:text-xl"
+          compact ? "mt-1 text-sm sm:text-base" : "mt-1 text-lg sm:text-xl"
         }`}>
           {product.name}
         </h2>
@@ -360,8 +360,8 @@ export default function ShopProductCard({
         </div>
       </div>
 
-      <div className={`mt-auto flex flex-col items-center px-2 ${
-        compact ? "gap-1 pb-2 pt-1" : "gap-3 pb-5 pt-4"
+      <div className={`mt-auto flex flex-col items-center border-t border-white/[0.06] px-3 ${
+        compact ? "gap-1.5 pb-3 pt-3" : "gap-3 px-4 pb-5 pt-4"
       }`}>
         {!product.active ? (
           <p className="text-xs text-zinc-500">
@@ -392,7 +392,9 @@ export default function ShopProductCard({
                   }
                   onClick={() => void purchase(currency)}
                   className={`w-full whitespace-nowrap rounded-full font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 ${
-                    compact ? "h-8 px-2 text-xs" : "h-11 max-w-xs px-5 text-sm"
+                    compact
+                      ? "h-9 px-2 text-xs shadow-sm shadow-black/20"
+                      : "h-11 max-w-xs px-5 text-sm"
                   }`}
                   style={{
                     backgroundColor:

@@ -48,6 +48,22 @@ globalThis.__streamOverlayPublish = (event) => {
   for (const listener of globalThis.__streamOverlayListeners) listener(event);
   return true;
 };
+globalThis.__streamerBotSimpleDataPublish = (event) =>
+  new Promise((resolve, reject) => {
+    const socket = shopBridgeSocket;
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      resolve(false);
+      return;
+    }
+    socket.send(JSON.stringify(event), (error) => {
+      if (error) {
+        console.error("Failed to send simple data to Streamer.bot:", error);
+        reject(error);
+        return;
+      }
+      resolve(true);
+    });
+  });
 const server = createServer((request, response) => {
   void nextApp.getRequestHandler()(request, response);
 });

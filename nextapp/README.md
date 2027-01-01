@@ -186,6 +186,14 @@ LED editor redemption it is the full timeline; for a generic shop item it is
 the item's name and description, plus `userInput` when configured. The selected
 action decides what to do with it.
 
+For a simple OBS clip trigger, `POST /api/integrations/streamerbot/obs-clip`
+with the same Bearer token and JSON such as
+`{"nickname":"viewer","time":"00:01:23"}` or
+`{"nickname":"viewer","time":83}`. The app forwards the event through the
+connected WebSocket client and runs the Streamer.bot action named `OBS - CLIP`
+with `nickname`, `time`, and `eventId` arguments. The endpoint returns `503`
+when the client is not connected.
+
 The WSS client acknowledges an event after it has started the matching action
 and stored the event ID in the persistent
 `n4jtShopProcessedEventIds` global. Delivery is at-least-once: an interrupted
