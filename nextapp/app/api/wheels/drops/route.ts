@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     if (requestedGameId !== null) {
       if (!/^\d{1,32}$/.test(requestedGameId)) {
         return NextResponse.json(
-          { error: "Neplatné Twitch game ID." },
+          { error: "Neplatné Twitch game ID.", code: "INVALID_GAME_ID" },
           { status: 400, headers: { "Cache-Control": "no-store" } },
         );
       }
@@ -29,7 +29,10 @@ export async function GET(request: Request) {
       const liveStatus = await getTwitchLiveStatus();
       if (!liveStatus.isLive || !liveStatus.gameId || !liveStatus.gameName) {
         return NextResponse.json(
-          { error: "Stream je offline alebo nemá aktívnu Twitch hru." },
+          {
+            error: "Stream je offline alebo nemá aktívnu Twitch hru.",
+            code: "STREAM_OFFLINE",
+          },
           { status: 409, headers: { "Cache-Control": "no-store" } },
         );
       }
@@ -57,25 +60,40 @@ export async function GET(request: Request) {
       ) ?? null;
     }
 
-    if (
-      !profile ||
-      profile.kind !== "game" ||
-      !profile.game_id ||
-      !profile.game_name ||
-      !isWheelConfig(profile.config, "game") ||
-      !profile.config.enabled
-    ) {
+    if (!profile) {
       return NextResponse.json(
         {
           error: gameId
-            ? !profile
-              ? `Profil herného kolesa pre Twitch game ID ${gameId} neexistuje.`
-              : `Herné koleso pre ${profile.game_name ?? gameName ?? gameId} nie je zapnuté alebo nemá platnú konfiguráciu.`
-            : gameName
-              ? `Aktívna hra ${gameName} nemá zapnuté herné koleso.`
-              : "Nemá sa zapnuté žiadne herné koleso.",
+            ? `Hra s Twitch game ID ${gameId} nemá podporované herné koleso.`
+            : "Nemá sa zapnuté žiadne herné koleso.",
+          code: "GAME_NOT_SUPPORTED",
         },
-        { status: 409, headers: { "Cache-Control": "no-store" } },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    if (
+      profile.kind !== "game" ||
+      !profile.game_id ||
+      !profile.game_name ||
+      !isWheelConfig(profile.config, "game")
+    ) {
+      return NextResponse.json(
+        {
+          error: "Konfigurácia herného kolesa nie je platná.",
+          code: "WHEEL_CONFIG_INVALID",
+        },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    if (!profile.config.enabled) {
+      return NextResponse.json(
+        {
+          error: `Hra ${profile.game_name} nemá zapnuté herné koleso.`,
+          code: "GAME_NOT_SUPPORTED",
+        },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
       );
     }
 
@@ -145,7 +163,10 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Wheel drops lookup failed:", error);
     return NextResponse.json(
-      { error: "Výhry herného kolesa sa nepodarilo načítať." },
+      {
+        error: "Výhry herného kolesa sa nepodarilo načítať.",
+        code: "WHEEL_DROPS_LOOKUP_FAILED",
+      },
       { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }

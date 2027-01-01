@@ -233,6 +233,11 @@ label, color, effective probability, and optional `pointsAward`. Append
 `?gameId=<Twitch game ID>` to select a specific game profile without requiring
 the stream to be live. Without a `gameId`, it uses the active Twitch game, or
 the first enabled game profile when `WHEEL_MODE=test`.
+Errors include a machine-readable `code`: `STREAM_OFFLINE` (409) means the
+stream has no active game, while `GAME_NOT_SUPPORTED` (404) means no enabled
+wheel profile exists for the selected game. Invalid IDs return
+`INVALID_GAME_ID` (400); invalid stored wheel configuration returns
+`WHEEL_CONFIG_INVALID` (500).
 
 To test without a live stream, set `WHEEL_MODE=test`. Game-wheel requests can
 omit both `eventId` and `gameId`, for example
